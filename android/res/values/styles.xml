@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Oyun" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#191c1f</item>
+    <item name="android:statusBarColor">#23282c</item>
+    <item name="android:navigationBarColor">#1a1e21</item>
+  </style>
+</resources>

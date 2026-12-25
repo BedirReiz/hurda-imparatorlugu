@@ -37,6 +37,7 @@ const A={
  bkup(v){UI.ask('Yedeği yükle','Şimdiki ilerlemenin yerini seçtiğin yedek alır.','Yükle',()=>{const x=G.unpack(G.store.getItem(G.SAVE+'_b'+v)||'');if(x){G.s=G.migrate(x);G.s.lastSeen=Date.now();G.save();UI.toast('Yedek yüklendi','g');}});}, reset(){UI.ask('Oyunu sıfırla','Bütün ilerleme silinir ve baştan başlarsın. Bu geri alınamaz.','Sıfırla',()=>{[G.SAVE,0,1,2].forEach((k,i)=>G.store.removeItem(i?G.SAVE+'_b'+k:k));G._bday=null;G.fresh();G.save();UI.scr='yard';Yard.x=0;UI.render(false);UI.intro();},'d');}
 };
 UI.A=A;
+window.androidBack=function(){ try{ if(document.querySelector('#rare').classList.contains('open')){A.rareX();return true;} if(UI.isOpen()){if(modal.lock)return true;UI.close();return true;} if(Stage.cur){A.stageBack();return true;} if(UI.scr!=='yard'){A.nav('yard');return true;} }catch(e){} return false; };
 /* ================= DÖNGÜ VE BAŞLATMA ================= */
 G.on=(k,v)=>{ if(k==='toast')UI.toast(v); if(k==='level'){Snd.p('level');UI.toast('Seviye '+v+'!','g');const r=D.regions.find(r=>r.lvl===v);if(r&&v>1)UI.toast('Yeni bölge açılabilir: '+r.n);} if(k==='rare')setTimeout(()=>UI.rare(v),500); if(k==='debtfree'){setTimeout(()=>{Snd.p('rare');UI.sheet('Miras borcu kapandı',`<p style="font-size:20px;margin-bottom:14px">Dedenin borcunu kapattın. Hurdalık artık tamamen senin. Sırada büyümek var.</p>${B('close','','Devam','p w')}`);},600);} };
 const HR=12; let last=0,acc=0,hT=0,sT=0,aT=0,day=0;
