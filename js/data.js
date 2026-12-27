@@ -62,6 +62,14 @@ D.parts = {
   hoparlor:{n:'Hoparlör',t:'tornavida',b:3,s:8,w:1.5,m:{demir:.5,bakir:.15,plastik:.35}},
   vana:{n:'Vana grubu',t:'anahtar',b:3,s:9,w:2,m:{pirinc:.75,celik:.25}},
   kanatcik:{n:'Kanat kapağı',t:'tornavida',b:4,s:12,w:4,m:{alu:.85,titan:.12,alasim:.03}},
+  silecek:{n:'Silecek',t:'el',b:2,s:1,w:.15,m:{celik:.5,lastik:.3,plastik:.2}},
+  ayna:{n:'Yan ayna',t:'tornavida',b:2,s:2,w:.35,m:{plastik:.6,cam:.3,elek:.1}},
+  kol:{n:'Kapı kolu',t:'el',b:2,s:1,w:.2,m:{plastik:.5,celik:.4,pirinc:.1}},
+  sinyal:{n:'Sinyal lambası',t:'el',b:2,s:1,w:.12,m:{plastik:.8,elek:.15,bakir:.05}},
+  teyp:{n:'Teyp',t:'tornavida',b:3,s:4,w:.5,m:{plastik:.45,elek:.35,alu:.12,bakir:.08}},
+  alternator:{n:'Alternatör',t:'anahtar',b:3,s:8,w:1.2,m:{bakir:.3,alu:.35,celik:.3,elek:.05}},
+  mars:{n:'Marş motoru',t:'anahtar',b:3,s:6,w:1,m:{bakir:.25,celik:.6,alu:.15}},
+  enjektor:{n:'Enjektör takımı',t:'anahtar',b:4,s:6,w:.4,m:{celik:.7,elek:.2,plastik:.1}},
   anten:{n:'Anten',t:'tornavida',b:2,s:10,w:1,m:{alu:.6,bakir:.25,elek:.15}}
 };
 
@@ -268,10 +276,6 @@ D.regions = [
 
 /* ---------- Ekipman: hız, koruma, dayanıklılık, bakım, açtığı işlem ---------- */
 D.equip = [
- {id:'canta',n:'Temel takım çantası',d:'Dedenin eski çantası. Her işi görür, hiçbirini hızlı yapmaz.',cost:0,lvl:1,sp:0,pr:0,dur:999,mt:0,own:1},
- {id:'anahtar',n:'Profesyonel anahtar seti',d:'Anahtar işleri %45 hızlanır, parçalar korunur.',cost:1400,lvl:1,sp:.45,pr:.15,dur:220,mt:3,tool:'anahtar'},
- {id:'elaleti',n:'Elektrikli el aletleri',d:'Tornavida ve kesici işleri %70 hızlanır.',cost:3800,lvl:3,sp:.7,pr:.1,dur:200,mt:7,tool:'tornavida,kesici'},
- {id:'hava',n:'Havalı sökme seti',d:'Bütün sökümler %35 hızlanır.',cost:16000,lvl:6,sp:.35,pr:.1,dur:260,mt:16,tool:'*'},
  {id:'analiz',n:'Parça analiz cihazı',d:'İncelemede arıza, gizli parça ve gerçek değeri gösterir.',cost:6500,lvl:4,sp:0,pr:0,dur:160,mt:8},
  {id:'kaldirici',n:'Hidrolik kaldırıcı',d:'Motor ve şanzıman için kiralama gerekmez.',cost:2600,lvl:2,sp:0,pr:.1,dur:240,mt:5},
  {id:'lift',n:'Araç lifti',d:'Ağır parçalar hasarsız çıkar, restorasyonda +3 kalite.',cost:24000,lvl:6,sp:.15,pr:.25,dur:300,mt:22,tool:'*'},
@@ -297,6 +301,7 @@ D.build = {
  ayirma:{n:'Metal ayırma merkezi',d:'Ayrıştırmada daha çok malzeme ve temiz ayrım.',cost:7500,g:2,max:12,lvl0:0,ef:l=>`Ayrıştırma verimi %${Math.min(100,70+l*3)}`},
  donusum:{n:'Geri dönüşüm merkezi',d:'Fabrika kurma izni ve malzeme satış bonusu.',cost:20000,g:2.1,max:12,lvl0:0,ef:l=>l?`${Math.min(7,l+1)} fabrika türü, malzeme +%${l*2}`:'Kurulu değil: fabrika kurulamaz'},
  ofis:{n:'Yönetim ofisi',d:'Çalışan kadrosu ve sözleşmeler.',cost:5500,g:1.9,max:15,lvl0:0,ef:l=>l?`${l*2} çalışan, kredi limiti artar`:'Kurulu değil: çalışan alınamaz'},
+ raf:{n:'Parça rafları',d:'Parçalar rafta durur; sığmayanlar yerde kalır, dağınıklık ve yağmur hasarı yapar.',cost:500,g:1.55,max:25,lvl0:0,ef:l=>`${12+l*14} parça yeri`},
  galeri:{n:'Koleksiyon garajı',d:'Nadir araçlarını sergile.',cost:6000,g:1.6,max:30,lvl0:0,ef:l=>l?`${l*3} sergi yeri`:'Kurulu değil'}
 };
 
@@ -434,4 +439,241 @@ D.quests = [
  {t:'{n} hurda incele',k:'inspect',n:[2,4]},{t:'{n} hurda satın al',k:'bought',n:[1,3]},{t:'{n} parça tamir et',k:'fixed',n:[1,3]},{t:'{n} karkas ayrıştır',k:'shells',n:[1,2]},{t:'{n} restorasyon aşaması bitir',k:'stages',n:[2,4]}
 ];
 D.stages = ['Genel inceleme','Temizlik','Hasarlı parçalar','Parça temini','Mekanik onarım','Gövde onarımı','Boyama','İç yenileme','Kalite kontrol'];
+
+
+/* ---------- 2.0: bağlantı türleri ve test edilebilir parçalar ---------- */
+D.joints={"tekerlek": "vvvv", "kapi": "vvvs", "kaput": "vv", "far": "vks", "stop": "vks", "tampon": "kkvv", "aku": "vv", "motor": "vvvvs", "radyator": "vvv", "koltuk": "vvv", "sanziman": "vvvv", "egzoz": "wvv", "ecu": "vs", "cam": "yyy", "direksiyon": "v", "depo": "vvs", "gidon": "vv", "sele": "vk", "zincir": "ww", "panel": "vvkk", "emotor": "vvvs", "disli": "vvv", "kart": "vvss", "ekran": "yyss", "boru": "ww", "kablo": "ss", "fan": "vvs", "tank": "vvvv", "gosterge": "vks", "kompresor": "vvvs", "kazan": "vvv", "pil": "ys", "cip": "y", "disk": "vvvs", "pervane": "vvvvv", "turbin": "vvvvvv", "aks": "vvvv", "piston": "vvv", "palet": "wwvv", "kova": "vvvv", "kabincam": "yyy", "hoparlor": "vvs", "vana": "vvv", "kanatcik": "vvvv", "anten": "vs", "silecek": "kk", "ayna": "vk", "kol": "kk", "sinyal": "ks", "teyp": "kks", "alternator": "vvs", "mars": "vvs", "enjektor": "vvss"};
+D.testable={"motor": "obd", "sanziman": "obd", "aku": "mm", "ecu": "mm", "alternator": "mm", "mars": "mm", "enjektor": "obd", "emotor": "mm", "kart": "mm", "cip": "mm", "ekran": "mm", "kompresor": "mm", "teyp": "mm", "disk": "mm", "gosterge": "mm", "pil": "mm", "turbin": "obd"};
+for(const k in D.parts){ D.parts[k].j=D.joints[k]||'v'.repeat(D.parts[k].b); D.parts[k].b=D.parts[k].j.length; }
+D.jn={v:'Cıvata',p:'Paslı cıvata',k:'Klips',s:'Soket',y:'Yapışık',w:'Kaynak',x:'Kopmuş cıvata'};
+
+/* ---------- 2.0: gerçek araç modelleri (logo yok) ----------
+   Eski kayıtlar bozulmasın diye eski kimlikler korunur, yalnızca adları değişir. */
+D.rename={anvera_kent:'Tofaş Murat 131',anvera_kentsw:'Tofaş Kartal',borak_mini:'Fiat Uno 60S',borak_mini2:'Peugeot 205',veltor_200:'Renault 19 Europa',veltor_200w:'Renault 21 Nevada',korvan_lir:'Opel Corsa B',korvan_lirx:'Volkswagen Golf III GTI',demra_vista:'Toyota Corolla',demra_prestij:'Mercedes-Benz W124 E 250',arden_yol:'Land Rover Discovery',arden_sahra:'Toyota Land Cruiser 80',borak_dolmus:'Volkswagen Transporter T3',yelkan_kargo:'Ford Transit',yelkan_pikap:'Isuzu TFR Pikap',korvan_yuk:'Toyota Hilux',haznedar_k9:'Ford Cargo 1215',haznedar_damper:'BMC Fatih Damperli',haznedar_tanker:'Mercedes-Benz 1517 Tanker',orsa_sehir:'Mercedes-Benz O345 Şehir',orsa_tur:'Mercedes-Benz O403',orsa_minibus:'Karsan J9 Minibüs',tarlan_35:'Türk Fiat 480',tarlan_60:'Massey Ferguson 240',bereket_80:'New Holland TD80',pusula_50:'Vespa PX 125',pusula_125:'Honda CG 125',arden_gezgin:'Harley-Davidson Sportster 883',veltor_r6:'Yamaha YZF-R6',yelkan_enduro:'Suzuki DR 250',mahmuz_48:'BMW R 24 (1948)',kirlangic_52:'Triumph Thunderbird (1952)',demirat_39:'Zündapp KS 600 Sepetli (1939)',anvera_61:'Chevrolet Impala (1961)',demra_imparator:'Cadillac Eldorado (1958)',borak_yuvarlak:'Volkswagen Beetle (1965)',veltor_gt67:'Ford Mustang Fastback (1967)',arden_roadster55:'Mercedes-Benz 190 SL (1955)',korvan_posta:'Chevrolet 3100 Pikap (1953)',haznedar_38:'Rolls-Royce Phantom III (1938)',korvan_yildirim:'Nissan 300ZX',veltor_akrep:'Nissan Silvia S14',demra_sahin:'Dodge Charger (1971)',arden_pars:'Lamborghini Diablo',orsa_kuzgun:'Porsche 911 Turbo',borak_ralli:'Lancia Delta HF Integrale'};
+for(const k in D.rename) if(D.items[k]) D.items[k].n=D.rename[k];
+Object.assign(D.story,{mahmuz_48:'Dağ köylerine ilaç taşıyan bir postacının otuz yıllık yoldaşıydı.',kirlangic_52:'Tankındaki kırlangıcı ilk sahibinin kızı elle çizmiş.',korvan_yildirim:'Bir garajda brandanın altında yirmi yıl bekledi; kilometresi hâlâ düşük.',veltor_akrep:'İlk sahibi onu yalnızca pazar sabahları çıkarmış; servis defteri eksiksiz.',arden_pars:'Bir miras davası yüzünden yıllarca mühürlü bir depoda kaldı.',orsa_kuzgun:'Son sahibi hiç trafiğe çıkarmadan satmış; koltuk naylonları hâlâ üstünde.'});
+(function(){
+ const T=[3200,4600,7000,11500,22000,48000,110000],KG={hatch:900,sedan:1150,wagon:1250,limo:1800,suv:1850,van:1600,pickup:1500,oldpickup:1400,classic:1300,finclassic:1700,beetle:820,muscle:1500,roadster:1000,prewar:1900,coupe:1300,super:1400,race:650,proto:950,wedge:1200,sport:190,std:150,chopper:230,scooter:100,antique:170,flat:6200,dump:7000,tank:7400,city:9300,tour:11000,old:2100,cab:3000};
+ const CL=['classic','finclassic','beetle','prewar','oldpickup','roadster'],SP=['coupe','muscle','super','race','wedge'],RG={1:'014',2:'0146',3:'1246',4:'2467',5:'467',6:'67',7:'6'};
+ const L=`Tofaş Şahin|car:sedan|1|1985|2002|#c9c4b6|0
+Tofaş Doğan SLX|car:sedan|2|1985|2002|#2a3f5f|0
+Tofaş Serçe|car:hatch|1|1985|1994|#c9a13c|1
+Fiat Tempra|car:sedan|2|1990|1999|#39566e|0
+Fiat Tipo|car:hatch|2|1988|1995|#8d3b2f|0
+Fiat Palio|car:hatch|1|1997|2005|#3b69a5|0
+Fiat Albea|car:sedan|2|2002|2012|#6f7a83|0
+Fiat Linea|car:sedan|3|2007|2015|#23303d|0
+Fiat Egea|car:sedan|3|2015|2022|#b4bcc3|0
+Fiat Doblo|car:van|2|2001|2015|#dfe3e4|0
+Fiat 124 Spider|car:roadster|5|1966|1985|#b22a24|2
+Renault 12 Toros|car:sedan|1|1971|2000|#c9a94a|0
+Renault 9 Broadway|car:sedan|1|1986|1999|#8d3b2f|0
+Renault 11 Flash|car:hatch|1|1985|1994|#a63a24|0
+Renault Clio|car:hatch|2|1990|2012|#e0651a|0
+Renault Megane|car:hatch|3|1995|2016|#4f94c4|0
+Renault Symbol|car:sedan|2|1999|2012|#b4bcc3|0
+Renault Fluence|car:sedan|3|2009|2016|#16202c|0
+Renault Laguna|car:sedan|3|1993|2007|#5b6a3a|0
+Renault Kangoo|car:van|2|1997|2012|#e8e4d8|0
+Renault 4|car:hatch|2|1961|1992|#8cc7b0|1
+Anadol A1|car:classic|3|1966|1975|#d46a3a|2
+Anadol STC-16|car:coupe|5|1973|1975|#cf9a20|3
+Ford Escort|car:hatch|2|1980|2000|#2f6d5c|0
+Ford Fiesta|car:hatch|2|1989|2017|#c4161c|0
+Ford Focus|car:hatch|3|1998|2018|#1d5a66|0
+Ford Taunus|car:sedan|2|1970|1982|#cf9a20|1
+Ford Sierra|car:wagon|2|1982|1993|#6f7a83|0
+Ford Mondeo|car:sedan|3|1993|2014|#5a6f7d|0
+Ford Courier|car:van|2|1999|2014|#eceeec|0
+Ford Ranger|car:pickup|4|1998|2015|#7a2c35|0
+Ford Mustang Mach 1|car:muscle|6|1969|1973|#c4161c|3
+Opel Kadett|car:hatch|2|1979|1991|#cf9a20|1
+Opel Astra|car:hatch|3|1991|2015|#5a3a86|0
+Opel Vectra|car:sedan|3|1988|2008|#16202c|0
+Opel Calibra|car:coupe|4|1989|1997|#c4161c|1
+Opel Manta|car:coupe|5|1970|1988|#e0651a|2
+Volkswagen Polo|car:hatch|2|1990|2016|#3b69a5|0
+Volkswagen Jetta|car:sedan|3|1984|2018|#b4bcc3|0
+Volkswagen Passat|car:sedan|3|1988|2014|#23303d|0
+Volkswagen Caddy|car:van|2|1996|2015|#eceeec|0
+Volkswagen Scirocco|car:coupe|4|1974|1992|#1f5a3c|2
+Volkswagen T1 Samba|car:van|6|1955|1967|#d94f3a|3
+Toyota Camry|car:sedan|3|1991|2011|#4c5a66|0
+Toyota RAV4|car:suv|4|1994|2012|#5b6a3a|0
+Toyota Celica|car:coupe|4|1985|2005|#c4161c|1
+Toyota AE86 Trueno|car:coupe|5|1983|1987|#eceeec|3
+Toyota Supra MK4|car:super|6|1993|2002|#e0651a|3
+Honda Civic|car:hatch|3|1991|2015|#e8e6dc|0
+Honda Accord|car:sedan|3|1990|2012|#23303d|0
+Honda CR-V|car:suv|4|1996|2012|#6f7a83|0
+Honda S2000|car:roadster|5|1999|2009|#e8e6dc|2
+Honda NSX|car:super|7|1990|2005|#c4161c|4
+Hyundai Getz|car:hatch|1|2002|2011|#c4161c|0
+Hyundai Accent|car:sedan|2|1994|2012|#6f7a83|0
+Hyundai i20|car:hatch|2|2008|2020|#b4bcc3|0
+Hyundai Elantra|car:sedan|3|1995|2016|#16202c|0
+Hyundai Tucson|car:suv|4|2004|2015|#5a6f7d|0
+Kia Rio|car:hatch|2|2000|2017|#c4161c|0
+Kia Ceed|car:hatch|3|2006|2018|#1d5a66|0
+Kia Sportage|car:suv|4|1994|2015|#5b6a3a|0
+Peugeot 206|car:hatch|2|1998|2010|#c4161c|0
+Peugeot 306|car:hatch|2|1993|2002|#16202c|0
+Peugeot 405|car:sedan|2|1987|1997|#b4bcc3|0
+Peugeot 307|car:hatch|3|2001|2008|#4f94c4|0
+Peugeot 406|car:sedan|3|1995|2004|#23303d|0
+Peugeot Partner|car:van|2|1996|2015|#eceeec|0
+Peugeot 504|car:sedan|3|1968|1983|#e0d6bd|1
+Citroën C3|car:hatch|2|2002|2016|#8cc7b0|0
+Citroën Xsara|car:hatch|2|1997|2006|#5b6a3a|0
+Citroën Berlingo|car:van|2|1996|2015|#e8e4d8|0
+Citroën 2CV|car:beetle|4|1948|1990|#8fc1b5|2
+Citroën DS|car:classic|6|1955|1975|#16202c|3
+Dacia Logan|car:sedan|1|2004|2020|#b4bcc3|0
+Dacia Sandero|car:hatch|1|2008|2020|#c4161c|0
+Dacia Duster|car:suv|3|2010|2020|#5b6a3a|0
+Skoda Favorit|car:hatch|1|1987|1995|#c9a13c|1
+Skoda Fabia|car:hatch|2|1999|2014|#b4bcc3|0
+Skoda Octavia|car:sedan|3|1996|2017|#1f5a3c|0
+Seat Ibiza|car:hatch|2|1993|2017|#c4161c|0
+Seat Toledo|car:sedan|2|1991|2009|#4c5a66|0
+Seat Leon|car:hatch|3|1999|2016|#16202c|0
+Nissan Micra|car:hatch|1|1992|2010|#c9a13c|0
+Nissan Primera|car:sedan|3|1990|2007|#6f7a83|0
+Nissan Qashqai|car:suv|4|2006|2018|#23303d|0
+Nissan Navara|car:pickup|4|1997|2015|#5b6a3a|0
+Nissan Skyline GT-R R34|car:super|7|1999|2002|#3b4fa0|4
+Mitsubishi Colt|car:hatch|2|1995|2012|#4f94c4|0
+Mitsubishi L200|car:pickup|3|1986|2015|#b4bcc3|0
+Mitsubishi Pajero|car:suv|4|1982|2015|#7a2c35|0
+Mitsubishi Lancer Evo VI|car:coupe|6|1999|2001|#eceeec|3
+Mazda 323|car:hatch|2|1985|2003|#c4161c|0
+Mazda 626|car:sedan|3|1987|2002|#16202c|0
+Mazda MX-5|car:roadster|4|1989|2014|#c4161c|1
+Mazda RX-7|car:super|6|1978|2002|#e0b21e|3
+Subaru Forester|car:suv|3|1997|2012|#5b6a3a|0
+Subaru Impreza WRX|car:sedan|5|1992|2007|#2b4da0|2
+Suzuki Swift|car:hatch|1|1989|2010|#c4161c|0
+Suzuki Vitara|car:suv|3|1988|2014|#5b6a3a|0
+Suzuki Jimny|car:suv|3|1998|2018|#5b6a3a|1
+Isuzu D-Max|car:pickup|3|2002|2015|#eceeec|0
+Daewoo Matiz|car:hatch|1|1998|2008|#8cc7b0|0
+Daewoo Nexia|car:sedan|1|1994|1999|#6f7a83|0
+Daewoo Lanos|car:sedan|1|1997|2002|#4c5a66|0
+Chevrolet Aveo|car:sedan|1|2002|2011|#b4bcc3|0
+Chevrolet Cruze|car:sedan|3|2008|2016|#23303d|0
+Chevrolet Camaro|car:muscle|6|1967|1981|#e0b21e|3
+Chevrolet Corvette C3|car:muscle|6|1968|1982|#c4161c|3
+Chevrolet Bel Air|car:finclassic|6|1953|1957|#8fc1b5|3
+BMW 3 Serisi E30|car:sedan|4|1982|1994|#16202c|1
+BMW 3 Serisi E46|car:sedan|4|1998|2006|#4c5a66|0
+BMW 5 Serisi E39|car:sedan|5|1995|2003|#23303d|0
+BMW X5|car:suv|5|1999|2013|#16202c|0
+BMW 2002|car:classic|5|1968|1976|#e0651a|2
+BMW Z3|car:roadster|5|1995|2002|#1f5a3c|2
+BMW M3 E30|car:coupe|6|1986|1991|#eceeec|3
+Mercedes-Benz 190 E|car:sedan|4|1982|1993|#e0d6bd|0
+Mercedes-Benz C 180|car:sedan|4|1993|2014|#b4bcc3|0
+Mercedes-Benz Vito|car:van|4|1996|2014|#eceeec|0
+Mercedes-Benz Sprinter|car:van|4|1995|2017|#eceeec|0
+Mercedes-Benz G 300|car:suv|6|1979|2005|#2d3a2b|2
+Mercedes-Benz 300 SL|car:roadster|7|1954|1963|#b4bcc3|4
+Audi 80|car:sedan|3|1986|1996|#6f7a83|0
+Audi A3|car:hatch|4|1996|2012|#16202c|0
+Audi A4|car:sedan|4|1994|2015|#23303d|0
+Audi A6|car:sedan|5|1994|2018|#16202c|0
+Audi TT|car:coupe|5|1998|2014|#b4bcc3|1
+Audi Quattro|car:coupe|6|1980|1991|#c4161c|3
+Volvo 240|car:wagon|3|1974|1993|#5a6f7d|1
+Volvo S40|car:sedan|3|1995|2012|#16202c|0
+Volvo XC90|car:suv|5|2002|2014|#23303d|0
+Land Rover Defender|car:suv|5|1983|2016|#4c5a3a|1
+Range Rover Classic|car:suv|6|1970|1996|#5b6a3a|2
+Jeep Cherokee|car:suv|4|1984|2013|#16202c|0
+Jeep Wrangler|car:suv|4|1986|2017|#5b6a3a|1
+Willys MB Jeep|car:suv|5|1941|1945|#4c5a3a|3
+Lada Samara|car:hatch|1|1984|2013|#b4bcc3|0
+Lada 2107|car:sedan|1|1982|2012|#8d3b2f|1
+Lada Niva|car:suv|2|1977|2020|#5b6a3a|0
+Alfa Romeo 156|car:sedan|4|1997|2007|#c4161c|1
+Alfa Romeo Giulia GT|car:coupe|6|1963|1977|#c4161c|3
+Saab 900|car:hatch|3|1978|1998|#1d5a66|1
+Smart Fortwo|car:hatch|2|1998|2014|#e0b21e|0
+Chrysler 300C|car:sedan|4|2004|2014|#16202c|0
+Tesla Model S|car:sedan|6|2012|2020|#c4161c|1
+Mini Cooper (klasik)|car:beetle|4|1961|2000|#c4161c|2
+Buick Riviera|car:finclassic|5|1963|1973|#2b4da0|2
+Dodge Viper|car:super|7|1992|2010|#c4161c|3
+DeLorean DMC-12|car:wedge|6|1981|1983|#b4bcc3|3
+Lotus Esprit|car:wedge|6|1976|2004|#eceeec|3
+Porsche 944|car:coupe|5|1982|1991|#eceeec|2
+Porsche 911 Carrera|car:super|7|1974|1998|#c4161c|3
+Porsche 356|car:beetle|7|1948|1965|#b4bcc3|4
+Ferrari 308 GTB|car:super|7|1975|1985|#c4161c|4
+Ferrari Testarossa|car:super|7|1984|1996|#c4161c|4
+Lamborghini Countach|car:wedge|7|1974|1990|#e0b21e|4
+Aston Martin DB5|car:classic|7|1963|1965|#b4bcc3|4
+Jaguar E-Type|car:roadster|7|1961|1975|#1f5a3c|4
+Honda CBR 600F|moto:sport|4|1987|2006|#c4161c|0
+Kawasaki Ninja ZX-6R|moto:sport|4|1995|2012|#3f9a3f|0
+Suzuki GSX-R 750|moto:sport|4|1985|2010|#2b4da0|1
+Ducati Monster 600|moto:std|4|1993|2008|#c4161c|1
+Yamaha YBR 125|moto:std|2|2005|2016|#16202c|0
+Mondial 125 MH|moto:std|1|2007|2018|#b4bcc3|0
+Honda Super Cub|moto:scooter|2|1958|2010|#c9302c|1
+BMW R 80 GS|moto:std|4|1980|1996|#eceeec|1
+MZ ETZ 250|moto:std|2|1981|1989|#c4161c|1
+Triumph Bonneville|moto:std|5|1959|1983|#2b4da0|2
+Jawa 350|moto:antique|4|1954|1970|#7a1f22|2
+Indian Chief (1946)|moto:antique|6|1946|1946|#7a1f22|3
+Harley-Davidson Panhead (1952)|moto:antique|6|1952|1952|#16202c|3
+Scania 113|truck:flat|6|1988|1997|#c4161c|1
+Volvo FH12|truck:tank|6|1993|2005|#eceeec|1
+MAN TGA|truck:dump|6|2000|2010|#b4bcc3|0
+Iveco Eurocargo|truck:flat|5|1991|2015|#2b4da0|0
+BMC Levend|truck:flat|5|1998|2010|#c9302c|0
+Mercedes-Benz Actros|truck:dump|6|1996|2015|#23303d|0
+Otokar Sultan|bus:city|5|2000|2015|#e8e4d8|0
+Temsa Safari|bus:tour|6|1999|2015|#eceeec|0
+Setra S 215 HD|bus:tour|6|1976|1991|#b4bcc3|1
+Mercedes-Benz O302|bus:tour|6|1965|1976|#e0d6bd|2
+Ford 5000|tractor:old|3|1964|1976|#2b4da0|1
+John Deere 6400|tractor:cab|5|1992|1998|#3f7a30|0
+Steyr 8075|tractor:cab|4|1977|1990|#c9302c|1`;
+ const slug=t=>t.replace(/ı/g,'i').replace(/İ/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[ıi̇]/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/ë/g,'e').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+ L.split('\n').forEach(l=>{const a=l.split('|'),[f,v]=a[1].split(':'),seg=+a[2],rar=+a[6],cat=f==='moto'?'moto':f==='tractor'?'tarim':f!=='car'?'ticari':CL.includes(v)?'klasik':SP.includes(v)?'spor':['van','pickup'].includes(v)?'ticari':'arac';
+  const V=Math.round(T[seg-1]*(f==='moto'?.35:1)),R=Math.round(V*(f==='moto'?3.6:f==='car'?3.4:3.2)*(cat==='klasik'?1.5:1)*(rar>=3?1.3:1)),id='r_'+slug(a[0]);
+  let rg=f==='moto'?'012':f==='truck'?'567':f==='bus'?'67':f==='tractor'?'23':RG[seg]; if(cat==='klasik'&&!rg.includes('3')) rg+='3'; if(rar>=3) rg='67';
+  const set=rar>=3?(f==='moto'?'antika':cat==='klasik'?'klasik':cat==='spor'?'spor':null):null;
+  D.items[id]={id,n:a[0],f,v,V,R,kg:KG[v],rar,y0:+a[3],y1:+a[4],col:a[5],rg:[...rg].map(Number),set,real:1};});
+ D.itemList=Object.values(D.items);
+})();
+D.sets.klasik.need=6;D.sets.spor.need=5;D.sets.antika.need=4;
+
+/* ---------- 2.0: alet mağazası ----------
+   cat: hangi alet düğmesine bağlı, sp: hız, p: orta kalite fiyatı */
+D.tl={
+ tornavida:{n:'Tornavida seti',cat:'tornavida',sp:1,p:160,lvl:1,d:'Vidaları söker.'},
+ anahtar:{n:'Anahtar takımı',cat:'anahtar',sp:1,p:340,lvl:1,d:'Cıvata ve somunları söker.'},
+ levye:{n:'Levye',cat:'levye',sp:1,p:220,lvl:1,d:'Klips ve yapışık parçaları zorla ayırır.'},
+ testere:{n:'Demir testeresi',cat:'kesici',sp:.8,p:240,lvl:1,d:'Kaynak ve zincir keser, yavaştır.'},
+ vidalama:{n:'Akülü vidalama',cat:'tornavida',sp:2.4,p:1800,lvl:1,e:1,d:'Vidaları çok hızlı söker.'},
+ pense:{n:'Kablo sıyırma pensesi',cat:'pense',sp:2.2,p:650,lvl:1,d:'Soketleri hasarsız ayırır.'},
+ multimetre:{n:'Multimetre',cat:'test',p:900,lvl:2,e:1,d:'Elektrikli parçanın çalışıp çalışmadığını gösterir.'},
+ isi:{n:'Isı tabancası',cat:'isi',sp:2.2,p:1400,lvl:2,e:1,d:'Yapışık cam ve kartları çatlatmadan ayırır.'},
+ taslama:{n:'Avuç taşlama',cat:'kesici',sp:2.6,p:2600,lvl:3,e:1,d:'Kaynak, egzoz ve paslı cıvatayı keser.'},
+ matkap:{n:'Akülü matkap',cat:'matkap',sp:1.4,p:3200,lvl:3,e:1,d:'Kopmuş cıvatayı delip çıkarır.'},
+ somun:{n:'Darbeli somun sıkma',cat:'anahtar',sp:2.8,p:4500,lvl:4,e:1,d:'Büyük cıvataları saniyeler içinde söker.'},
+ obd:{n:'OBD arıza okuyucu',cat:'test',p:2900,lvl:4,e:1,d:'Aracın motor, şanzıman ve enjektör arızasını söküm öncesi gösterir.'},
+ kaynak:{n:'Kaynak ve kesme makinesi',cat:'kesici',sp:3.4,p:9500,lvl:6,e:1,d:'Kaynaklı bağlantıları en hızlı keser.'},
+ hava:{n:'Havalı alet seti ve kompresör',cat:'boost',sp:1.4,p:14000,lvl:8,e:1,d:'Anahtar ve tornavida işlerini %40 hızlandırır.'}
+};
+D.tlS={tornavida:'Tornavida',anahtar:'Anahtar',levye:'Levye',testere:'Testere',vidalama:'Vidalama',pense:'Pense',isi:'Isı tabancası',taslama:'Taşlama',matkap:'Matkap',somun:'Somun sıkma',kaynak:'Kaynak'};
+D.tq=[{n:'Ucuz',m:.55,dur:70,sp:.85},{n:'Orta',m:1,dur:180,sp:1},{n:'Profesyonel',m:2.1,dur:450,sp:1.2}];
+D.slotsT=['el','tornavida','anahtar','levye','kesici','pense','isi','matkap'];
+D.slotN={el:'Eller',tornavida:'Tornavida',anahtar:'Anahtar',levye:'Levye',kesici:'Kesici',pense:'Pense',isi:'Isı tabancası',matkap:'Matkap'};
+D.pasP=90;
+/* sıvılar: litre başına değer (eksi: atık bedeli) */
+D.fluids={yakit:{n:'Yakıt',p:14,c:'#d9a520'},yag:{n:'Motor yağı',p:3,c:'#3a2a14'},antifriz:{n:'Antifriz',p:-4,c:'#3fbf6f'}};
+D.fluidPart={motor:'yag',sanziman:'yag',depo:'yakit',radyator:'antifriz'};
+D.wxN=['Güneşli','Bulutlu','Yağmurlu','Karlı'];D.seasonN=['İlkbahar','Yaz','Sonbahar','Kış'];
 if (typeof module!=='undefined') module.exports = D;

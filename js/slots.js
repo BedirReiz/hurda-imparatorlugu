@@ -23,24 +23,35 @@ SL.car = {
  proto:{x0:30,x1:962,hF:412,hB:336,wsB:350,wsT:470,roof:246,rfE:570,rgB:742,tr:322,tE:312,sill:474,r:72,fx:196,rx:786,d:[[396,594]],num:1,wing:1,vent:1,belt:340},
  wedge:{x0:48,x1:946,hF:412,hB:324,wsB:330,wsT:500,roof:232,rfE:640,rgB:886,tr:304,tE:306,sill:464,r:68,fx:204,rx:772,d:[[388,620]],vent:1,belt:330}
 };
-SL.lab = {tf:'Ön tekerlekler',tr:'Arka tekerlekler',t3:'Üçüncü aks tekerleri',kapi1:'Ön kapı',kapi2:'Arka kapı',kaput:'Kaput ve çamurluk',tamponO:'Ön tampon',tamponA:'Arka tampon',cam:'Ön cam',koltuk1:'Ön koltuk',koltuk2:'Arka koltuk'};
+SL.lab = {kol1:'Ön kapı kolu',kol2:'Arka kapı kolu',tf:'Ön tekerlekler',tr:'Arka tekerlekler',t3:'Üçüncü aks tekerleri',kapi1:'Ön kapı',kapi2:'Arka kapı',kaput:'Kaput ve çamurluk',tamponO:'Ön tampon',tamponA:'Arka tampon',cam:'Ön cam',koltuk1:'Ön koltuk',koltuk2:'Arka koltuk'};
+function xF0(P,y){return P.wsB+(P.wsT-P.wsB)*(P.hB-y)/Math.max(1,P.hB-P.roof);}
 function carSlots(P){
   const s=[],b0=P.x0+34,b1=P.d[0][0]-10,bw=b1-b0,hy=x=>P.hF+(P.hB-P.hF)*Math.max(0,Math.min(1,(x-P.x0)/(P.wsB-P.x0)));
   const a=(id,type,x,y,w,h,z,req)=>s.push({id,type,x,y,w,h,z,req:req||[],n:SL.lab[id]||null});
   const belt=P.belt||P.hB+6, wy=500-P.r;
   a('egzoz','egzoz',P.fx+P.r+20,P.sill-2,P.rx-P.fx+60,30,-3,['tr']);
   a('sanziman','sanziman',b0+bw*.60,372,bw*.46,70,-2.5,['motor']);
-  a('motor','motor',b0+bw*.17,hy(b0+bw*.4)+10,bw*.52,Math.max(88,420-hy(b0+bw*.4)),-2,['aku','radyator']);
+  a('motor','motor',b0+bw*.17,hy(b0+bw*.4)+10,bw*.52,Math.max(88,420-hy(b0+bw*.4)),-2,['aku','radyator','alternator','enjektor']);
+  a('alternator','alternator',b0+bw*.06,Math.min(392,hy(b0+bw*.1)+64),bw*.16,40,-1.75,['kaput']);
+  a('mars','mars',b0+bw*.5,404,bw*.14,28,-2.2,['motor']);
+  a('enjektor','enjektor',b0+bw*.24,hy(b0+bw*.4)+6,bw*.34,18,-1.7,['kaput']);
+  a('kablo','kablo',b0+bw*.42,hy(b0+bw*.6)+30,bw*.3,26,-1.65,['kaput']);
   a('radyator','radyator',b0+2,hy(b0)+12,bw*.14,Math.max(62,408-hy(b0)),-2,['kaput']);
   a('aku','aku',b0+bw*.70,hy(b1)+16,bw*.2,36,-1.8,['kaput']);
   a('ecu','ecu',b0+bw*.74,hy(b1)+58,bw*.18,26,-1.9,['aku']);
   const d=P.d[0];
   a('koltuk1','koltuk',d[0]+(d[1]-d[0])*.36,belt-46,(d[1]-d[0])*.58,P.sill-belt+30,-1.5,['kapi1']);
   a('direksiyon','direksiyon',d[0]+6,belt-16,44,44,-1.4,['kapi1']);
+  a('teyp','teyp',d[0]+52,belt-4,42,20,-1.45,['kapi1']);
+  a('hoparlor','hoparlor',d[0]+(d[1]-d[0])*.12,P.sill-66,40,38,-1.4,['kapi1']);
   if(P.d[1]) a('koltuk2','koltuk',P.d[1][0]+(P.d[1][1]-P.d[1][0])*.34,belt-40,(P.d[1][1]-P.d[1][0])*.55,P.sill-belt+22,-1.5,['kapi2']);
   const top=P.open?belt-4:P.roof;
   a('kaput','kaput',P.x0+8,Math.min(P.hF,P.hB)-2,b1-P.x0-8,430-Math.min(P.hF,P.hB),1,[]);
-  P.d.forEach((q,i)=>a('kapi'+(i+1),'kapi',q[0],top,q[1]-q[0],P.sill-12-top,1,[]));
+  P.d.forEach((q,i)=>a('kapi'+(i+1),'kapi',q[0],top,q[1]-q[0],P.sill-12-top,1,i?['kol2']:['kol1','ayna']));
+  P.d.forEach((q,i)=>a('kol'+(i+1),'kol',q[1]-46,belt+29,32,13,1.25,[]));
+  a('ayna','ayna',Math.max(P.d[0][0]-8,xF0(P,belt)-12),belt-26,36,24,1.3,[]);
+  a('sinyal','sinyal',P.x0+(P.round?22:10),P.hF+(P.round?52:46),28,14,1.55,[]);
+  if(!P.open) a('silecek','silecek',P.wsB+6,P.hB-22,Math.max(50,(P.wsT-P.wsB)*.62),20,1.2,[]);
   a('cam','cam',P.wsB-4,P.roof,P.wsT-P.wsB+12,P.hB-P.roof,1.1,[]);
   a('far','far',P.x0+(P.round?18:6),P.hF+(P.round?2:12),P.round?46:54,P.round?46:30,1.5,[]);
   a('stop','stop',P.x1-(P.round?34:40),P.tE+(P.fin?6:14),34,P.fin?50:40,1.5,[]);

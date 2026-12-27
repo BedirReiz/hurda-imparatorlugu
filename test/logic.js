@@ -3,8 +3,8 @@ const load=require('./load');let ok=0,bad=0;const T=(n,c)=>{if(c)ok++;else{bad++
 const near=(a,b,e=1)=>Math.abs(a-b)<=e;
 function inv(G){const s=G.s;const ids=[...s.items.map(i=>i.id),...s.parts.map(p=>p.id)];return Number.isFinite(s.cash)&&s.cash>=0&&Number.isInteger(s.cash)&&new Set(ids).size===ids.length&&Object.values(s.mats).every(v=>v>=0&&Number.isFinite(v))&&Object.values(s.goods).every(v=>v>=0)&&s.loans.every(l=>l.left>=0);}
 { const {G,D}=load(1);G.fresh();const s=G.s;
- T('başlangıç nakdi',s.cash===500);T('başlangıç borcu',G.debt()===15000);T('iki otomobil',s.items.length===2&&s.items.every(i=>D.items[i.t].cat==='arac'));T('100+ hurda',D.itemList.length>=100);T('40+ olay',G.EV.length>=40);T('60+ başarım',D.ach.length>=60);T('20+ rakip',D.rivals.length>=20);T('10 bölge',D.regions.length===10);
- T('negatif harcama yok',!G.spend(501,'x')&&s.cash===500);T('NaN harcama yok',!G.spend(NaN,'x')&&!G.spend(-5,'x'));T('eksi gelir yok',G.earn(-5,'x')===0);
+ T('başlangıç nakdi',s.cash===300);T('aletsiz başlangıç',!Object.keys(s.tools).length&&!G.best('tornavida')&&G.best('el'));T('başlangıç borcu',G.debt()===15000);T('iki otomobil',s.items.length===2&&s.items.every(i=>D.items[i.t].cat==='arac'));T('100+ hurda',D.itemList.length>=100);T('40+ olay',G.EV.length>=40);T('60+ başarım',D.ach.length>=60);T('20+ rakip',D.rivals.length>=20);T('10 bölge',D.regions.length===10);
+ T('negatif harcama yok',!G.spend(301,'x')&&s.cash===300);T('NaN harcama yok',!G.spend(NaN,'x')&&!G.spend(-5,'x'));T('eksi gelir yok',G.earn(-5,'x')===0);
  // söküm
  const it=s.items[0],sl=G.slots(it);const mot=sl.find(x=>x.id==='motor');T('engelli parça sökülemez',G.removePart(it.id,'motor').e==='engel');const kg0=G.used();const r=G.removePart(it.id,'kaput');T('kaput söküldü',r.ok&&!it.p.kaput&&s.parts.length===1);T('ağırlık doğru',near(G.used()-kg0,r.p.kg,.001));T('aynı parça iki kez sökülemez',G.removePart(it.id,'kaput').e==='yok');
  // parça ağırlıkları toplamı
@@ -46,4 +46,43 @@ function inv(G){const s=G.s;const ids=[...s.items.map(i=>i.id),...s.parts.map(p=
  G.fresh();const q=G.s.quests[0];q.b-=q.n;T('görev ödülü bir kez',G.claimQuest(0)>0&&G.claimQuest(0)===0);const o=G.s.orders[0];const p={id:G.uid(),t:'anvera_kent',slot:'radyator',type:'radyator',n:'Radyatör',c:80,d:0,kg:5};G.s.parts.push(p);T('sipariş',G.deliverOrder(o.id,p.id)===o.pay&&G.deliverOrder(o.id,p.id)===0);}
 { // uzun simülasyon
  for(let sd=1;sd<=4;sd++){const {G,D}=load(sd*17);G.fresh();const s=G.s;s.cash=5e7;s.lvl=30;Object.keys(D.build).forEach(b=>s.build[b]=8);s.build.depo=16;for(const f in D.fact)G.buildFact(f);for(let i=0;i<14;i++){G.newCands();G.hire(s.cands[0].id);}for(let c=0;c<5;c++)for(const b in D.branch)G.openBranch(c,b);for(const m in s.mats)s.mats[m]=3000;let good=true;for(let d=0;d<400;d++){G.advance(24);s.evq=[];if(!inv(G)||G.used()>G.cap()+1)good=false;}T('400 gün tutarlı '+sd,good);if(sd===1)console.log('  400 gün sonra nakit',G.s.cash.toLocaleString('tr'),'sıra',G.rank(),'kayıt',Math.round(JSON.stringify(s).length/1024)+' KB');} }
+
+{ // 2.0: aletler, bağlantılar, sıvılar, test, revizyon, ilan, müşteri, düzen, hava, kayıt taşıma
+ const {G,D}=load(21);G.fresh();const s=G.s;
+ T('gerçek model sayısı',D.itemList.filter(t=>t.real||D.rename[t.id]).length>=200);T('ad değişti',D.items.anvera_kent.n==='Tofaş Murat 131');
+ T('elle tornavida işi olmaz',G.jt('v','el',D.parts.far).f===0);T('elle klips olur',G.jt('k','el',D.parts.silecek).f>0);T('kaynak kesici ister',G.jt('w','anahtar',D.parts.egzoz).f===0&&G.jt('w','kesici',D.parts.egzoz).f===1);T('kopuk cıvata matkap',G.jt('x','matkap',D.parts.motor).f===1);T('yapışık levye çatlatabilir',G.jt('y','levye',D.parts.cam).crack>0);
+ for(const k in D.parts) T('bağlantı sayısı '+k,D.parts[k].j.length===D.parts[k].b&&/^[vkywsp]+$/.test(D.parts[k].j));
+ const it=s.items[0];const hand=G.slots(it).filter(x=>it.p[x.id]&&!G.blockers(it,x).length&&G.joints(it,x).every(k=>G.jt(k,'el',D.parts[x.type]).f>0));T('elle sökülebilen parça var',hand.length>=3);
+ s.cash=1000;T('tornavida al',G.buyTool('tornavida',0)&&s.cash===1000-G.tPrice('tornavida',0)&&G.best('tornavida'));T('aynı kaliteyi iki kez alamaz',!G.buyTool('tornavida',0));T('üst kalite alınır',G.buyTool('tornavida',1)&&s.tools.tornavida.q===1);T('seviye kilidi',!G.buyTool('kaynak',1));
+ s.tools.tornavida.dur=1;G.useTool('tornavida',5);T('alet bozulur',!G.best('tornavida')&&s.tools.tornavida.dur===0);const c0=s.cash;T('tamir',G.fixTool('tornavida')&&G.best('tornavida')&&s.cash<c0);
+ s.lvl=10;s.cash=1e6;G.buyTool('vidalama',2);T('elektrikli daha hızlı',G.speed('tornavida')>2.4);G.buyTool('hava',1);T('havalı set hızlandırır',G.speed('tornavida')>G.best('tornavida').sp*1.3);
+ // sıvılar
+ const car=G.make('r_ford_focus',{cond:60,miss:0});s.items.push(car);T('sıvı var',G.fluids(car).length>=2);const yag=car.fl.yag;const ca=s.cash;const dr=G.drain(car.id,'yag');T('boşaltma',dr&&dr.l===yag&&car.fl.yag===0&&s.cash>=ca);T('iki kez boşaltılmaz',G.drain(car.id,'yag')===null);
+ const antif=car.fl.antifriz||0;const cb=s.cash;G.drain(car.id,'antifriz');T('antifriz bedeli',antif<=.05||s.cash<cb);
+ const car2=G.make('r_renault_clio',{cond:60,miss:0});car2.fl.yag=5;s.items.push(car2);const goA=x=>{const b=G.blockers(car2,x);if(b.length)return goA(G.slots(car2).find(q=>q.id===b[0]));return G.removePart(car2.id,x.id);};const ms0=s.spill;let r=null,g=0;while(car2.p.motor&&g++<20){r=goA(G.slots(car2).find(q=>q.id==='motor'));}T('dökülme',s.spill>ms0&&car2.fl.yag===0);
+ // test
+ const tp={id:G.uid(),t:'r_ford_focus',slot:'alternator',type:'alternator',n:'Alternatör',c:70,d:0,kg:5,ok:0};s.parts.push(tp);const v0=G.partVal(tp);T('multimetre yokken test yok',G.testPart(tp.id).e==='multimetre');G.buyTool('multimetre',1);const tr=G.testPart(tp.id);T('test',tr.ok===0&&tp.ts===1);T('arızalı ucuzlar',G.partVal(tp)<v0*.5);tp.ok=1;T('çalışan değerlenir',G.partVal(tp)>v0*1.2);T('ikinci test yok',G.testPart(tp.id)===null);
+ G.buyTool('obd',1);const oc=G.make('r_toyota_camry',{cond:55,miss:0});s.items.push(oc);const sc=G.obdScan(oc.id);T('OBD tarama',sc.length>=2&&oc.p.motor.ts===1);
+ // revizyon
+ const mp={id:G.uid(),t:'r_ford_focus',slot:'motor',type:'motor',n:'Motor',c:30,d:1,kg:120,ok:0};s.parts.push(mp);T('atölye yokken revizyon yok',!G.revise(mp.id,90));s.build.tamir=1;G.buyTool('anahtar',1);const mv=G.partVal(mp);T('revizyon',G.revise(mp.id,90)&&mp.rev&&mp.ok&&mp.c>=90&&G.partVal(mp)>mv*1.5);T('iki kez revizyon yok',!G.revise(mp.id,90));
+ // ilan
+ const ap={id:G.uid(),t:'r_ford_focus',slot:'far',type:'far',n:'Far',c:80,d:0,kg:2};s.parts.push(ap);const av=G.partVal(ap);T('ilan',G.listAd(ap.id,av)&&ap.ad);T('aynı parça iki ilan olmaz',!G.listAd(ap.id,av));let gh=0;while(!s.ads[0].msgs.length&&gh++<4000)G.adsHour();T('mesaj geldi',s.ads[0].msgs.length>0);
+ const ad=s.ads[0];ad.msgs=[{id:G.uid(),n:'x',off:av,lim:av+20,txt:'',pat:2},{id:G.uid(),n:'y',off:av*2,txt:'',scam:'kargo'}];const cs=s.cash;const ra=G.adAccept(ad.id,ad.msgs[0].id);T('dürüst satış',ra.ok&&s.cash===cs+av&&!s.parts.includes(ap)&&!s.ads.length);
+ const ap2={id:G.uid(),t:'r_ford_focus',slot:'far',type:'far',n:'Far',c:80,d:0,kg:2};s.parts.push(ap2);G.listAd(ap2.id,100);const ad2=s.ads[0];ad2.msgs.push({id:G.uid(),n:'z',off:300,txt:'',scam:'kargo'});const cs2=s.cash;const rb=G.adAccept(ad2.id,ad2.msgs[0].id);T('dolandırıcı: parça gider, para gelmez',rb.scam&&s.cash===cs2&&!s.parts.includes(ap2));
+ const ap3={id:G.uid(),t:'r_ford_focus',slot:'far',type:'far',n:'Far',c:80,d:0,kg:2};s.parts.push(ap3);G.listAd(ap3.id,100);const ad3=s.ads[0];ad3.msgs.push({id:G.uid(),n:'k',off:300,txt:'',scam:'fazla'});const cs3=s.cash;const rc=G.adAccept(ad3.id,ad3.msgs[0].id);T('fazla ödeme dolandırıcılığı para götürür',rc.scam&&s.cash<cs3&&s.parts.includes(ap3));ad3.msgs.push({id:G.uid(),n:'k',off:300,txt:'',scam:'kod'});T('şikayet',G.adReport(ad3.id,ad3.msgs[0].id).ok===1);T('ilan satılınca kalkar',G.sellPart(ap3.id)>0&&!s.ads.length);
+ // müşteri
+ const cp={id:G.uid(),t:'r_ford_focus',slot:'radyator',type:'radyator',n:'Radyatör',c:80,d:0,kg:4};s.parts.push(cp);const cv=G.partVal(cp);s.cust=[{id:991,n:'A',type:'radyator',kaz:0,pat:3,mult:1.2,exp:G.H()+5,line:''}];const r1=G.custOffer(991,cp.id,cv*1.5);T('yüksek fiyat karşı teklif',r1.r==='karsi'&&r1.p<=cv*1.2);const cc=s.cash;const r2=G.custAccept(991);T('karşı teklif kabul',r2.r==='ok'&&s.cash===cc+r2.p&&!s.parts.includes(cp));
+ const cp2={id:G.uid(),t:'r_ford_focus',slot:'radyator',type:'radyator',n:'Radyatör',c:80,d:0,kg:4};s.parts.push(cp2);s.cust=[{id:992,n:'B',type:'radyator',kaz:1,pat:2,mult:.6,exp:G.H()+5,line:''}];G.custOffer(992,cp2.id,G.partVal(cp2));const r3=G.custOffer(992,cp2.id,G.partVal(cp2));T('kazıkçı gider',r3.r==='gitti'&&!s.cust.length&&s.parts.includes(cp2));T('yanlış parça olmaz',(s.cust=[{id:993,n:'C',type:'motor',kaz:0,pat:3,mult:1,exp:G.H()+5,line:''}],G.custOffer(993,cp2.id,10))===null);
+ let n=0;s.cust=[];for(let i=0;i<500;i++){s.hour=12;G.custHour();if(s.cust.length){n++;s.cust=[];}}T('müşteri gelir',n>5);
+ // düzen, ceza
+ const m0=G.mess();s.trash=[];for(let i=0;i<8;i++)s.trash.push({id:G.uid(),k:'hurda',x:1,y:1});T('çöp dağınıklık yapar',G.mess()>=40);T('temizlik',G.cleanTrash(s.trash[0].id)&&s.trash.length===7);s.cash=0;const db=G.debt();G.fine('test',500);T('parasızken ceza borca yazılır',G.debt()===db+500&&s.cash===0);
+ // hava
+ s.wx=3;T('karda kırsal kapalı',G.snowClosed(2)&&!G.travel(2)&&!G.snowClosed(1));s.wx=0;
+ let rain=0;for(let i=0;i<120;i++){G.newDay({off:1});if(s.wx===2)rain++;}T('yağmurlu günler olur',rain>10);
+ T('tutarlılık v2',inv(G));
+}
+{ // eski kayıt taşınır
+ const c=load(31),{G,D}=c;G.fresh();const s=G.s;delete s.v2;delete s.tools;delete s.ads;delete s.cust;delete s.trash;delete s.pas;s.equip={canta:{dur:999},anahtar:{dur:100},elaleti:{dur:50},lift:{dur:200}};s.cash=1234;s.parts.push({id:G.uid(),t:'anvera_kent',slot:'motor',type:'motor',n:'Motor',c:60,d:0,kg:100});G.store.m[G.SAVE]=G.sum(JSON.stringify(s))+'|'+JSON.stringify(s);
+ T('eski kayıt açılır',G.load()===true);const z=G.s;T('para korunur',z.cash===1234);T('takım çantası el aletlerine',z.tools.tornavida&&z.tools.levye&&z.tools.testere);T('pro anahtar',z.tools.anahtar.q===2);T('elektrikli aletler',z.tools.vidalama&&z.tools.taslama);T('ağır ekipman kalır',z.equip.lift&&!z.equip.canta);T('yeni alanlar',Array.isArray(z.ads)&&Array.isArray(z.cust)&&Array.isArray(z.trash));T('eski parçaya çalışma bilgisi',z.parts.at(-1).ok!=null);T('kaydedilir',G.save());
+}
 console.log(`MANTIK: ${ok} başarılı, ${bad} başarısız`);process.exit(bad?1:0);
