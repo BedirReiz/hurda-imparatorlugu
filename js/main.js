@@ -51,5 +51,5 @@ UI.boot=function(){ Art.init();document.documentElement.style.setProperty('--met
  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Stage.cur)Stage.size();UI.render();},120);}); document.addEventListener('visibilitychange',()=>{Snd.pause(document.hidden);if(document.hidden)G.save();else{last=performance.now();const r=G.offline();if(r){UI.render();UI.offRep(r);}}});addEventListener('pagehide',()=>G.save()); requestAnimationFrame(loop);
  if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{}); };
 const go=()=>{try{UI.boot();}catch(e){console.error(e);document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:40% 10%;text-align:center">Oyun başlatılamadı. Sayfayı yenile.</p>');}};
-const F=document.fonts;(F&&F.load?Promise.race([Promise.all(['600','700','500'].map(w=>F.load(w+' 20px "Barlow Condensed"','AĞİ'))),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(go,go);
+const start=()=>{const F=document.fonts;(F&&F.load?Promise.race([Promise.all(['600','700','500'].map(w=>F.load(w+' 20px "Barlow Condensed"','AĞİ'))),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(go,go);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
