@@ -18,15 +18,30 @@ try:
     tap('[data-a=introGo]'); T('açılış kaydı',E("!!localStorage.getItem('hurda_imp_v1')"))
     # --- dokunmatik söküm (araç sabit: eksik parça yok)
     E("G.s.items[0]=Object.assign(G.make('anvera_kent',{cond:55,miss:0}),{k:1});UI.render()")
-    tap('.hint [data-a=dis]');T('söküm sahnesi',E("!!Stage.cur&&!!Stage.cur.it"))
+    # elle sökme: silecek
+    def bolts(): return E("""()=>{const m=Stage.cur,W=innerWidth;return m.bolts.filter(b=>b.p<1).map(b=>[(b.x-m.cam.x)*m.cam.s+W/2,(b.y-m.cam.y)*m.cam.s+m.cam.ay])}""")
+    tap('.hint [data-a=dis]');pg.locator('[data-a=dsPick][data-v=silecek]').scroll_into_view_if_needed();tap('[data-a=dsPick][data-v=silecek]');pg.wait_for_timeout(700)
+    T('başta yalnızca eller',E("G.best('el')&&!G.best('tornavida')&&Stage.cur.tool==='el'"))
+    for _ in range(6):
+        B=bolts()
+        if not B: break
+        X,Y=B[0];touch('touchStart',X,Y)
+        for i in range(40):
+            a=i*.9;touch('touchMove',X+math.cos(a)*22,Y+math.sin(a)*22);pg.wait_for_timeout(16)
+            if len(bolts())<len(B): break
+        touch('touchEnd');pg.wait_for_timeout(60)
+    T('silecek elle çözüldü',E('Stage.cur.loose'));sh('elle');tap('[data-a=stageBack]')
+    tap('[data-a=dsTool]') if False else None
+    E("G.s.lvl=8;['tornavida','anahtar','levye','testere','pense','isi','matkap','taslama'].forEach(k=>G.s.tools[k]={q:2,dur:450});G.s.items[0].fl={};UI.render()")
+    E("UI.A.dis(String(G.s.items[0].id))");pg.wait_for_timeout(500);T('söküm sahnesi',E("!!Stage.cur&&!!Stage.cur.it"))
     def bolts(): return E("""()=>{const m=Stage.cur,W=innerWidth;return m.bolts.filter(b=>b.p<1).map(b=>[(b.x-m.cam.x)*m.cam.s+W/2,(b.y-m.cam.y)*m.cam.s+m.cam.ay])}""")
     def strip(slot,tool):
         pg.locator(f'[data-a=dsPick][data-v={slot}]').scroll_into_view_if_needed();tap(f'[data-a=dsPick][data-v={slot}]');pg.wait_for_timeout(700)
         if E("!Stage.cur.safe"): tap('[data-a=dsSafe]')
-        tap(f'[data-a=dsTool][data-v={tool}]')
-        for _ in range(12):
+        for _ in range(16):
             B=bolts()
             if not B: break
+            E("(()=>{const m=Stage.cur,b=m.bolts.find(b=>b.p<1);const P=D.parts[m.sel.type];m.tool={v:P.t,p:P.t,k:'levye',s:'pense',y:'isi',w:'kesici',x:'matkap'}[b.k];})()")
             X,Y=B[0];touch('touchStart',X,Y)
             for i in range(26):
                 a=i*.9;touch('touchMove',X+math.cos(a)*22,Y+math.sin(a)*22);pg.wait_for_timeout(16)
@@ -38,17 +53,24 @@ try:
         for i in range(10): touch('touchMove',195+i*16,380-i*8);pg.wait_for_timeout(16)
         if slot=='kaput': sh('sokum')
         touch('touchEnd');pg.wait_for_timeout(900);T('parça çıktı '+slot,E('G.s.parts.length')==n+1)
-    strip('kaput','anahtar');strip('kapi1','anahtar');strip('far','tornavida');sh('sokum2')
+    strip('kaput','anahtar');strip('kol1','el');strip('ayna','tornavida');strip('kapi1','anahtar');strip('far','tornavida');sh('sokum2')
     T('engelli parça uyarısı',E("(()=>{Stage.cur.pick('motor');return Stage.cur.sel===null})()"))
-    strip('radyator','anahtar');strip('aku','anahtar');strip('motor','anahtar');sh('sokum3');pg.reload();pg.wait_for_timeout(2200);T('yenilemeden sonra ilerleme korunur',E('G.s.parts.length')==6)
+    strip('radyator','anahtar');strip('aku','anahtar');strip('alternator','anahtar');strip('enjektor','anahtar');strip('motor','anahtar');sh('sokum3');n0=E('G.s.parts.length');pg.reload();pg.wait_for_timeout(2200);T('yenilemeden sonra ilerleme korunur',E('G.s.parts.length')==n0)
     # --- satış
-    tap('[data-a=nav][data-v=market]');sh('pazar');c=E('G.s.cash');tap('[data-a=part]');v=E('G.partVal(G.s.parts.slice().sort((a,b)=>G.partVal(b)-G.partVal(a))[0])');tap('[data-a=psell]');T('satış parası',E('G.s.cash')>=c+v)
+    E("G.s.trash=[]");
+    # yeni ekranlar: mağaza, ilan, müşteri
+    E("UI.A.go('work:eq')");pg.wait_for_timeout(500);sh('magaza');c=E('G.s.cash=50000');E("UI.A.buyT('vidalama:1')");T('mağazadan alındı',E("G.s.tools.vidalama&&G.s.tools.vidalama.q===1"))
+    E("UI.A.part(String(G.s.parts.find(p=>p.type==='alternator').id))");pg.wait_for_timeout(400);sh('parca');E("G.s.tools.multimetre={q:1,dur:180}");E("UI.A.ptest(String(G.s.parts.find(p=>p.type==='alternator').id))");T('parça testi',E("G.s.parts.find(p=>p.type==='alternator').ts===1"))
+    E("UI.A.close();G.listAd(G.s.parts.find(p=>p.type==='far').id,200);const a=G.s.ads[0];a.msgs.push({id:G.uid(),n:'Kemal D.',off:180,lim:220,txt:'Merhaba, parça hâlâ duruyor mu?',age:'4 yıllık üye',rt:'4.8',cnt:57,pat:2},{id:G.uid(),n:'kral1987',off:260,txt:'Ödemeyi onaylamam için telefonuna bir kod gelecek, onu bana yazar mısın?',scam:'kod',age:'Bugün üye oldu',rt:'-',cnt:0});UI.A.go('market:ads')");pg.wait_for_timeout(500);sh('ilan')
+    E("G.s.cust=[{id:777,n:'Hasan T.',type:G.s.parts[0].type,kaz:1,pat:2,mult:.7,exp:G.H()+5,line:'Bunu pahalı satıyorsun, hurdacıdan aldın bunu.',of:0}];UI.A.nav('yard')");pg.wait_for_timeout(500);sh('musteri0');E("UI.A.cust('777')");pg.wait_for_timeout(400);sh('musteri');E("UI.A.custOff('777')");pg.wait_for_timeout(300);E("UI.A.close()")
+    E("G.s.parts.push({id:G.uid(),t:'r_ford_focus',slot:'motor',type:'motor',n:'Motor',c:35,d:1,kg:120,ok:0});G.s.build.tamir=1;UI.A.prev(String(G.s.parts.at(-1).id))");pg.wait_for_timeout(400);sh('revizyon');E("UI.A.close()")
+    E("UI.A.go('market:part')");pg.wait_for_timeout(400);sh('pazar');c=E('G.s.cash');tap('[data-a=part]');v=E('G.partVal(G.s.parts.slice().sort((a,b)=>G.partVal(b)-G.partVal(a))[0])');tap('[data-a=psell]');T('satış parası',E('G.s.cash')>=c+v)
     # --- keşif, inceleme, satın alma
     E('G.s.cash=40000');tap('[data-a=nav][data-v=find]');tap('[data-a=travel][data-v="1"]');pg.wait_for_timeout(600);sh('bolge');tap('[data-a=offer]');tap('#sheet [data-a=insp]');pg.wait_for_timeout(400);sh('fener')
     E('Stage.cur.f=4');tap('[data-a=stFin]');pg.wait_for_timeout(500);T('inceleme bilgi açtı',E('G.s.regs.off[1][0].it.k')==1);sh('teklif');n=E('G.s.items.length');pg.locator('[data-a=buy]').scroll_into_view_if_needed();tap('[data-a=buy]');T('satın alındı',E('G.s.items.length')==n+1);tap('[data-a=stageBack]')
     E("document.querySelector('#rare').classList.remove('open')")
     # --- restorasyon: bütün aşamalar
-    E("G.s.build.resto=1;G.s.build.depo=5;G.s.cash=60000");E("window.RID=G.s.items.find(i=>G.T(i).f==='car').id");E("UI.A.rstart(String(RID))");pg.wait_for_timeout(500)
+    E("G.s.build.resto=1;G.s.build.depo=5;G.s.cash=60000;G.s.cust=[];G.s.evq=[]");E("window.RID=G.s.items.find(i=>G.T(i).f==='car').id");E("UI.A.rstart(String(RID))");pg.wait_for_timeout(500)
     def nxt(): pg.wait_for_timeout(900);T('aşama paneli',pg.locator('#sheet.open [data-a=rest]').count()>0);tap('#sheet [data-a=rest]');pg.wait_for_timeout(500)
     E('Stage.cur.f=5');tap('[data-a=stFin]');nxt();sh('r1')
     def scrub():
