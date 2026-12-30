@@ -64,3 +64,12 @@ Yard.size=function(){ const cv=$('#yard');if(!cv)return;const r=cv.getBoundingCl
   cv.onpointermove=e=>{if(!d)return;const dx=e.clientX-d.x;mv+=Math.abs(dx);if(Yard.drag){Yard.drag.x=W(e).x;d={x:e.clientX,t:e.timeStamp};return;}Yard.x-=dx/Yard.z;Yard.v=-dx/Yard.z/Math.max(8,e.timeStamp-d.t)*1000;d={x:e.clientX,t:e.timeStamp};};
   cv.onpointerup=e=>{clearTimeout(Yard.ht);if(!d)return;d=null;if(Yard.drag){const g=Yard.drag;Yard.drag=null;const ps=Yard.pos(),to=ps.reduce((b,p)=>Math.abs(p.x-(g.x-g.ox))<Math.abs(b.x-(g.x-g.ox))?p:b,ps[0]);if(to&&to.it!==g.it){const a=s().items,i=a.indexOf(g.it),j=a.indexOf(to.it);a[i]=to.it;a[j]=g.it;Snd.p('clank');UI.toast('Yeri değişti');G.save();}return;}if(mv<9)Yard.tap(W(e).x,W(e).y);};cv.onpointercancel=()=>{d=null;Yard.drag=null;clearTimeout(Yard.ht);}; };
 })();
+
+/* ---------- 2.1: kamyon bakımı, yeni makineler ---------- */
+UI.trkHTML=function(){ const k=G.trk(),late=k.oil>D.oilKm,bar=(v,c)=>`<div style="height:8px;border-radius:4px;background:#2b3135;overflow:hidden;margin:4px 0 8px"><div style="width:${Math.max(2,Math.min(100,v))}%;height:100%;background:${c}"></div></div>`;
+  const oilP=100-k.oil/D.oilKm*100, hc=k.dur>60?'#62d38d':k.dur>25?'#f0a63a':'#f07a68';
+  return `<div class="card"><h3>Kamyon bakımı</h3><span class="mu">${Math.round(k.km).toLocaleString('tr-TR')} km · ${k.dur<=0?'<b style="color:#f07a68">ARIZALI — kiralık araçla gidiyorsun, yol ve taşıma pahalı</b>':late?'<b style="color:#f07a68">Yağ değişimi geçti</b>':'Yağ değişimine '+Math.round(D.oilKm-k.oil).toLocaleString('tr-TR')+' km'}</span>
+   <div class="mu" style="margin-top:6px">Motor sağlığı %${Math.round(k.dur)}</div>${bar(k.dur,hc)}<div class="mu">Motor yağı</div>${bar(oilP,late?'#f07a68':'#d6b13a')}
+   <div class="row" style="gap:8px"><button class="b s" data-a="trkOil" ${k.oil<500?'disabled':''}>Yağ değiştir<small>${fmtTL(G.oilCost())}</small></button><button class="b ${k.dur<=0?'p':''} s" data-a="trkFix" ${k.dur>=100?'disabled':''}>Tamir et<small>${k.dur>=100?'Sağlam':fmtTL(G.trkFixCost())}</small></button></div></div>`; };
+Object.assign(UI.A,{ trkOil(){ if(G.oilChange()){Snd.p('cash');UI.toast('Yağ değişti, motor rahatladı');G.save();} else UI.toast('Para yetmiyor','r'); UI.render(); },
+  trkFix(){ if(G.fixTruck()){Snd.p('cash');UI.toast('Kamyon tamir edildi');G.save();} else UI.toast('Tamir için para yetmiyor','r'); UI.render(); } });

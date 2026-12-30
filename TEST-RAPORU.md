@@ -1,13 +1,24 @@
-# Test raporu — sürüm 2.0
+# Test raporu — sürüm 2.1
 
 ## Sonuçlar
 | Test | Sonuç |
 |---|---|
-| Mantık testleri (`test/logic.js`) | 1120 / 1120 |
+| Mantık testleri (`test/logic.js`) | 1143 / 1143 |
 | Tarayıcı testleri, dokunma olaylarıyla (`test/e2e.py`, Chromium) | 136 / 136 |
 | 308 hurdanın (230 gerçek otomobil modeli dahil) söküm sahnesinde sonuna kadar sökülmesi (`test/sound.py`) | 308 / 308 |
 | Ekonomi botu, elle başlangıç, 8 farklı başlangıç (`test/economy.js`) | 8 / 8 borcu kapattı |
 | Sürüm 1.x kaydının 2.0'da açılması (tarayıcıda) | Para, araçlar, parçalar korundu; eski ekipman yeni aletlere çevrildi |
+
+## 2.1'de denenenler
+| Başlık | Nasıl denendi |
+|---|---|
+| Sökümde parmak kayması | Seçili parçanın yanına yanlışlıkla dokunmak parçayı değiştirmiyor; başka parçaya geçip dönünce sökülen cıvatalar korunuyor |
+| Kamyon bakımı | Kilometre, yağ, motor sağlığı, yolda arıza, kiralık araç fiyatı, yağ değişimi ve tamir |
+| Kantar | Kantarsız satışta %5–12 eksik tartı, kantarla tam para |
+| Forklift | Depo +%25, ağır parça kaldırma |
+| Pres | Demir ve çelik balyası depoda %40 az yer kaplıyor |
+| Parçalama makinesi | %12 fazla malzeme ve ek bakır/alüminyum, elektrik ücreti, bıçak aşınması |
+| Makine arızası | Yıpranan makine duruyor, bakımla yeniden çalışıyor |
 
 ## 2.0'da denenenler
 | Başlık | Nasıl denendi |
@@ -26,13 +37,14 @@
 
 ## Ekonomi ölçümü (bot, orta beceri, 12 saat)
 - Restorasyon garajı: yaklaşık 5–12 dakika
-- Miras borcunun kapanması: yaklaşık 2,4–3,5 saat (1.0'da 1,3–3 saatti; istenen ek zorluk)
+- Miras borcunun kapanması: yaklaşık 2,1–3,9 saat (1.0'da 1,3–3 saatti)
 - İlk fabrika: yaklaşık 8–9 saat
 - 1 milyon TL servet: yaklaşık 10–12 saat
 
 Bunlar tahmini sürelerle oynayan bir botun sonucudur, gerçek oyuncu farklı hızda ilerler.
 
 ## Test sırasında bulunup düzeltilenler
+- 2.0'da 184 gerçek araba modeline kategori atanmamıştı; siparişler ve piyasa fiyatı bu arabalarda yanlış çalışıyordu. Düzeltildi, kayıtlı oyunlarda da kendiliğinden düzelir.
 - Kayıtlı oyunla açılışta yeni ekran dosyası geç yüklendiği için oyun açılmıyordu; artık bütün dosyalar yüklendikten sonra başlıyor.
 - Servet hesabı bozuk bir sayı üretirse sıralama 1. çıkıp büyük başarım ödülü veriyordu; artık bu durumda ödül verilmiyor.
 - Motor revizyonu fazla kârlıydı; ücret ve fiyat etkisi dengelendi.
