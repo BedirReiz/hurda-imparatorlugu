@@ -12,7 +12,7 @@ G.fresh=function(){
   const s=G.s={ v:1,v2:1,nid:1,cash:300,day:1,hour:8,frac:0,xp:0,lvl:1,prestige:0,
     loans:[{id:'miras',n:'Miras borcu',left:15000,p0:15000,rate:.0012,inst:450,every:7,due:8,late:0,cap:19000}],
     led:{in:{},out:{}},hist:[],mats:{},goods:{},parts:[],items:[],
-    regs:{own:[0,1],off:{},finds:{}},equip:{},tools:{},pas:0,wx:0,season:0,spill:0,trash:[],cust:[],ads:[],truck:0,build:{depo:1,park:1},
+    regs:{own:[0,1],off:{},finds:{}},equip:{},tools:{},pas:0,wx:0,season:0,spill:0,trash:[],cust:[],ads:[],truck:0,trk:{km:184000,oil:4800,dur:62},build:{depo:1,park:1},
     workers:[],cands:[],facts:{},branches:{},contracts:[],orders:[],quests:[],ach:{},stats:{},best:{},
     mk:{m:{},c:{},h:{}},auc:[],units:[],myUnits:[],evq:[],log:[],ins:false,
     set:{sound:1,vib:1,amb:1,offCollect:0,offFactory:0,tut:1},lastSeen:Date.now(),rivals:D.rivals.map(r=>({n:r.n,w:r.w,g:r.g})),
@@ -63,7 +63,9 @@ G.partVal=function(p){ const t=D.items[p.t],x=G.def(t).sl.find(q=>q.id===p.slot)
 G.matVal=(m,kg)=>kg*D.mats[m].p*G.s.mk.m[m]*(1+(G.s.build.donusum||0)*.02);
 G.yieldRate=()=>Math.min(1,.7+(G.s.build.ayirma||0)*.03+(G.eq('robot')?.2:0));
 G.partMats=p=>{const o={};Object.entries(D.parts[p.type].m).forEach(([m,f])=>o[m]=p.kg*f*G.yieldRate());return o;};
-G.shellMats=function(it){ const t=G.T(it),kg=t.kg*G.def(t).shell*(G.eq('pres')?1:.72)*G.yieldRate(); const M=t.cat==='elek'||t.cat==='beyaz'?{celik:.7,plastik:.25,bakir:.05}:t.cat==='ucak'?{alu:.82,titan:.13,alasim:.05}:t.cat==='gemi'?{celik:.85,pirinc:.1,bakir:.05}:{celik:.8,demir:.14,alu:.04,bakir:.02}; const o={}; Object.entries(M).forEach(([m,f])=>o[m]=kg*f); return o; };
+G.shredOn=it=>G.eq('parcalama')&&G.s.cash>=G.shredCost(it);
+G.shredCost=it=>Math.round(G.T(it).kg*G.def(G.T(it)).shell*.3);
+G.shellMats=function(it,sh){ if(sh===undefined) sh=G.shredOn(it); const t=G.T(it),kg=t.kg*G.def(t).shell*(G.eq('pres')?1:.72)*(sh?1.12:1)*G.yieldRate(); const M=t.cat==='elek'||t.cat==='beyaz'?{celik:.7,plastik:.25,bakir:.05}:t.cat==='ucak'?{alu:.82,titan:.13,alasim:.05}:t.cat==='gemi'?{celik:.85,pirinc:.1,bakir:.05}:{celik:.8,demir:.14,alu:.04,bakir:.02}; const o={}; Object.entries(M).forEach(([m,f])=>o[m]=kg*f); if(sh){ o.bakir=(o.bakir||0)+kg*.008; o.alu=(o.alu||0)+kg*.015; } return o; };
 G.matsWorth=o=>Object.entries(o).reduce((a,[m,k])=>a+G.matVal(m,k),0);
 G.dismVal=function(it,known){ const t=G.T(it); let v=G.matsWorth(G.shellMats(it)); G.def(t).sl.forEach(x=>{const pc=it.p[x.id]; if(pc) v+=G.partValRaw(t,x,known?pc:{c:pc.c})*.82*G.catI(t);}); return v; };
 G.modMult=function(it){ const t=G.T(it),o=it.mod||{}; const g=t.cat==='klasik'||t.set==='antika'?'klasik':t.cat==='spor'?'spor':'arac'; let m=1;
@@ -80,8 +82,8 @@ G.potential=function(it){ const t=G.T(it); if(!t.R) return 0; const r=G.restCost
 G.potN=x=>x===0?'Restore edilmez':x>1.9?'Çok yüksek':x>1.5?'Yüksek':x>1.2?'Orta':'Düşük';
 
 /* ================= Kapasite ================= */
-G.cap=()=>Math.round(1800*Math.pow(1.62,(G.s.build.depo||1)-1)*(1+G.staff('depocu')*.1)*(1+G.brN('dagitim')*.06));
-G.used=function(){ const s=G.s; let k=0; for(const p of s.parts) k+=p.kg; for(const m in s.mats) k+=s.mats[m]; for(const g in s.goods) k+=s.goods[g]; return k; };
+G.cap=()=>Math.round(1800*Math.pow(1.62,(G.s.build.depo||1)-1)*(1+G.staff('depocu')*.1)*(1+G.brN('dagitim')*.06)*(G.eq('forklift')?1.25:1));
+G.used=function(){ const s=G.s; let k=0; for(const p of s.parts) k+=p.kg; const bal=G.eq('pres')?.6:1; for(const m in s.mats) k+=s.mats[m]*(m==='demir'||m==='celik'?bal:1); for(const g in s.goods) k+=s.goods[g]; return k; };
 G.free=()=>Math.max(0,G.cap()-G.used());
 G.rafCap=()=>12+(G.s.build.raf||0)*14;
 G.mess=function(){ const s=G.s; let m=0; s.items.forEach(i=>{ if(!i.q&&!i.gal&&!Object.keys(i.p).length) m+=8; }); m+=Math.max(0,s.parts.length-G.rafCap())*1.2; m+=s.trash.length*5; m+=Math.min(30,s.spill*.6); return Math.min(100,Math.round(m)); };
@@ -132,9 +134,17 @@ G.buyEquip=function(id,fin){ const e=D.equip.find(x=>x.id===id),s=G.s; if(!e||s.
   if(fin){ if(e.cost<5000||s.loans.length>=5||s.loans.some(l=>l.id==='eq_'+id)) return false; const dn=Math.round(e.cost*.2); if(!G.spend(dn,'ekipman')) return false; const left=Math.round((e.cost-dn)*1.06); s.loans.push({id:'eq_'+id,n:e.n+' finansmanı',left,p0:left,rate:.0008,inst:Math.ceil(left/12),every:5,due:s.day+5,late:0,cap:left*1.3}); }
   else if(!G.spend(e.cost,'ekipman')) return false;
   s.equip[id]={dur:e.dur}; G.xp(20+e.cost/400>400?400:20+e.cost/400); return true; };
+G.useEq=function(id,n=1){ const e=D.equip.find(x=>x.id===id),q=G.s.equip[id]; if(!e||!q||q.dur<=0) return; if(q.dur<e.dur*.2&&G.rnd()<.04){ q.dur=0; G.logit(e.n+' arızalandı.'); G.on('toast',e.n+' arızalandı! Ekipman ekranından tamir ettir.'); return; } q.dur=Math.max(0,q.dur-n); if(!q.dur){ G.logit(e.n+' bakıma ihtiyaç duyuyor.'); G.on('toast',e.n+' yıprandı ve durdu. Bakım gerekiyor.'); } };
 G.fixCost=id=>{const e=D.equip.find(x=>x.id===id);return Math.round(e.cost*.12*(1-G.s.equip[id].dur/e.dur)+5);};
 G.fixEquip=function(id){ const e=D.equip.find(x=>x.id===id),q=G.s.equip[id]; if(!q||q.dur>=e.dur) return false; if(!G.spend(G.fixCost(id),'bakım')) return false; q.dur=e.dur; return true; };
-G.buyTruck=function(){ const t=D.trucks[G.s.truck+1]; if(!t||G.s.lvl<t.lvl||!G.spend(t.cost,'ekipman')) return false; G.s.truck++; return true; };
+G.buyTruck=function(){ const t=D.trucks[G.s.truck+1]; if(!t||G.s.lvl<t.lvl||!G.spend(t.cost,'ekipman')) return false; G.s.truck++; G.s.trk={km:D.trkKm[G.s.truck]||0,oil:0,dur:100}; return true; };
+G.trk=()=>G.s.trk||(G.s.trk={km:184000,oil:0,dur:70});
+G.trkOk=()=>G.trk().dur>0;
+G.oilCost=()=>Math.round(220+110*G.s.truck);
+G.trkFixCost=()=>Math.round((100-G.trk().dur)*(28+30*G.s.truck)*(G.trk().dur>0?1:1.3));
+G.oilChange=function(){ const k=G.trk(); if(k.oil<500) return false; if(!G.spend(G.oilCost(),'bakım')) return false; k.oil=0; return true; };
+G.fixTruck=function(){ const k=G.trk(); if(k.dur>=100) return false; if(!G.spend(G.trkFixCost(),'bakım')) return false; k.dur=100; return true; };
+G.drive=function(i){ const k=G.trk(),km=D.regions[i].h*40*2; if(k.dur<=0) return null; k.km+=km; k.oil+=km; const late=k.oil>D.oilKm; k.dur=Math.max(0,k.dur-km/180*(late?2.2:1)*(G.s.truck<2?1.3:1)); if(k.dur<25&&G.rnd()<(25-k.dur)/90){ k.dur=0; const tow=Math.round(140+i*70); G.fine('Çekici ücreti',tow); G.logit('Kamyon yolda kaldı.'); G.on('toast',`Kamyon yolda arızalandı! Çekici ${fmtTL(tow)}. Tamir ettirene kadar kiralık araç kullanırsın.`); return 'ariza'; } if(late&&G.rnd()<.25) G.on('toast','Kamyonun yağ değişimi geçti, motor yıpranıyor.'); return 'ok'; };
 
 /* ================= Binalar ================= */
 G.bCost=id=>{const b=D.build[id],l=G.s.build[id]||0;return Math.round(b.cost*Math.pow(b.g,l-(b.lvl0||0))/10)*10;};
@@ -148,17 +158,17 @@ const SELL=['Emekli Nuri','Bakkal Saadet','Hurdacı Rasim','Öğretmen Filiz','�
 G.offer=function(r,tid){ const p=G.pool(r); const t=tid?D.items[tid]:G.roll(p.length?p:D.itemList.filter(t=>t.rg.includes(r)).sort((a,b)=>a.V-b.V).slice(0,3).map(t=>[t,1])); const it=G.make(t.id), base=G.dismVal(it)+(t.R?G.restVal({t:t.id,col:t.col},72)*(t.rar>=2?.13:.035):0); const ask=Math.max(15,Math.round(base*rr(.46,.82)/5)*5);
   return {id:G.uid(),it,ask,lim:Math.round(ask*rr(.68,.94)),pat:3,who:pick(SELL),mood:ri(0,2),exp:G.s.day+ri(2,5)}; };
 G.fillRegion=function(i,full){ const o=G.s.regs.off; let a=(o[i]||[]).filter(x=>x.exp>G.s.day); const n=4+(i>0?1:0); while(a.length<n&&(full||G.rnd()<.75)) a.push(G.offer(i)); o[i]=a; G.s.regs.finds[i]=3; };
-G.tripCost=i=>Math.round(D.regions[i].fuel*(1-.12*Math.min(4,G.staff('sofor'))));
+G.tripCost=i=>Math.round(D.regions[i].fuel*(1+.22*G.s.truck)*(G.trkOk()?1:1.6)*(1-.12*Math.min(4,G.staff('sofor'))));
 G.tripH=i=>Math.max(1,D.regions[i].h-(G.staff('sofor')?1:0));
 G.openRegion=function(i){ const r=D.regions[i]; if(G.s.regs.own.includes(i)||G.s.lvl<r.lvl||!G.spend(r.fee,'yatırım')) return false; G.s.regs.own.push(i); G.fillRegion(i,true); G.xp(40+i*25); return true; };
 G.snowClosed=i=>G.s.wx===3&&[2,3,6,9].includes(i);
-G.travel=function(i){ if(!G.s.regs.own.includes(i)||G.snowClosed(i)) return false; const c=G.tripCost(i); if(G.s.cash<c){ if(i===0) {/* mahalleye yürüyerek gidilir */} else return false; } else G.spend(c,'taşıma'); G.advance(G.tripH(i)); G.stat('trips'); return true; };
-G.haulCost=function(i,it){ const t=G.T(it),tr=D.trucks[G.s.truck]; let c=t.kg*tr.rate*(1+i*.12); if(t.kg>tr.kg) c=t.kg*.055*(1+i*.12)+60; if(t.kg>5000&&!G.eq('vinc')) c+=t.kg*.02; return Math.round(c*(1-.1*Math.min(5,G.staff('sofor')))); };
+G.travel=function(i){ if(!G.s.regs.own.includes(i)||G.snowClosed(i)) return false; const c=G.tripCost(i); if(G.s.cash<c){ if(i===0) {/* mahalleye yürüyerek gidilir */} else return false; } else G.spend(c,'taşıma'); G.advance(G.tripH(i)); G.drive(i); G.stat('trips'); return true; };
+G.haulCost=function(i,it){ const t=G.T(it),tr=D.trucks[G.s.truck]; let c=t.kg*tr.rate*(1+i*.12); if(t.kg>tr.kg) c=t.kg*.055*(1+i*.12)+60; if(t.kg>5000&&!G.eq('vinc')) c+=t.kg*.02; if(!G.trkOk()) c=c*1.7+80; return Math.round(c*(1-.1*Math.min(5,G.staff('sofor')))); };
 G.inspect=function(it,lv){ if(it.k>=lv) return false; it.k=lv; G.stat('inspect'); G.xp(6+lv*4); if(lv>=2) G.wear('analiz'); return true; };
 G.expertFee=it=>Math.max(40,Math.round(G.T(it).V*.025));
 G.haggle=function(o,price){ price=Math.round(price); if(o.pat<=0) return {r:'final'}; if(price>=o.ask) return {r:'ok',p:o.ask}; if(price>=o.lim){ const save=o.ask-price; o.ask=price; o.deal=1; if(save>0){G.stat('haggle');G.stat('haggled',save);G.xp(8);} return {r:'ok',p:price}; }
   o.pat-=price<o.lim*.6?2:1; if(o.pat<=0){ o.pat=0; return {r:'final',p:o.ask}; } o.ask=Math.max(o.lim,Math.round((o.ask-(o.ask-o.lim)*rr(.18,.42))/5)*5); return {r:'counter',p:o.ask}; };
-G.buy=function(r,oid){ const a=G.s.regs.off[r],o=a&&a.find(x=>x.id===oid); if(!o) return 'yok'; if(G.slotsUsed()>=G.slotsN()) return 'yer'; const h=G.haulCost(r,o.it); if(G.s.cash<o.ask+h) return 'para'; a.splice(a.indexOf(o),1); G.spend(o.ask,'hurda alımı'); G.spend(h,'taşıma'); o.it.paid=o.ask+h; G.gain(o.it); G.stat('bought'); G.xp(10+Math.sqrt(o.ask)/2); return 'ok'; };
+G.buy=function(r,oid){ const a=G.s.regs.off[r],o=a&&a.find(x=>x.id===oid); if(!o) return 'yok'; if(G.slotsUsed()>=G.slotsN()) return 'yer'; const h=G.haulCost(r,o.it); if(G.s.cash<o.ask+h) return 'para'; a.splice(a.indexOf(o),1); G.spend(o.ask,'hurda alımı'); G.spend(h,'taşıma'); o.it.paid=o.ask+h; if(G.T(o.it).kg>5000) G.useEq('vinc',2); G.gain(o.it); G.stat('bought'); G.xp(10+Math.sqrt(o.ask)/2); return 'ok'; };
 G.gain=function(it){ const s=G.s,t=G.T(it); s.items.push(it); G.see(it.t); };
 G.see=function(tid){ const s=G.s,t=D.items[tid]; if(!s.coll[tid]){ s.coll[tid]=s.day; if(t.rar>=2){ G.stat('rares'); if(t.rar>=4) G.stat('legends'); s.prestige+=t.rar*2; G.xp(60*t.rar); G.logit('Nadir keşif: '+t.n); G.on('rare',tid); } } };
 G.pickFind=function(r){ const f=G.s.regs.finds; if(!(f[r]>0)) return null; f[r]--; const sc=1+r*1.6; const m=pick(['demir','celik','bakir','alu','plastik','pirinc']); const kg=Math.round(({demir:14,celik:12,bakir:1.5,alu:3.2,plastik:9,pirinc:1.8})[m]*sc*rr(.6,1.5)*10)/10; const o={};o[m]=kg; const lost=G.addMats(o); G.stat('finds'); G.xp(2); return {m,kg:kg-lost,lost}; };
@@ -166,8 +176,9 @@ G.pickFind=function(r){ const f=G.s.regs.finds; if(!(f[r]>0)) return null; f[r]-
 /* ================= Söküm ================= */
 G.blockers=(it,x)=>x.req.filter(r=>it.p[r]);
 G.heavyFee=it=>Math.round(45+Math.sqrt(G.T(it).V)*.6);
-G.canLift=x=>!D.parts[x.type].h||G.eq('kaldirici')||G.eq('lift')||G.eq('vinc');
-G.removePart=function(itemId,slot,loss=0,mode='store'){ const s=G.s,it=s.items.find(i=>i.id===itemId); if(!it||!it.p[slot]||it.q) return {e:'yok'}; const t=G.T(it),x=G.slots(it).find(q=>q.id===slot); if(G.blockers(it,x).length) return {e:'engel'};
+G.lifter=()=>['lift','vinc','forklift','kaldirici'].find(G.eq);
+G.canLift=x=>!D.parts[x.type].h||!!G.lifter();
+G.removePart=function(itemId,slot,loss=0,mode='store'){ const s=G.s,it=s.items.find(i=>i.id===itemId); if(!it||!it.p[slot]||it.q) return {e:'yok'}; const t=G.T(it),x=G.slots(it).find(q=>q.id===slot); if(G.blockers(it,x).length) return {e:'engel'}; if(D.parts[x.type].h){ const u=G.lifter(); if(u) G.useEq(u); }
   const pc=it.p[slot],kg=Math.round(G.slotKg(t,x)*1000)/1000; const p={id:G.uid(),t:it.t,slot,type:x.type,n:x.n,c:cl(Math.round(pc.c-loss),3,100),d:it.dirt>25?1:0,kg,r:pc.r||0}; if(pc.cr) p.cr=1; if(D.testable[x.type]){ p.ok=pc.ok!=null?pc.ok:(G.okRoll(it,slot,x.type,p.c)?1:0); if(loss>20) p.ok=0; if(pc.ts) p.ts=1; }
   if(mode==='store'&&kg>G.free()) return {e:'dolu',p};
   delete it.p[slot]; let cash=0; const spill=G.spillPart(it,x);
@@ -177,7 +188,7 @@ G.removePart=function(itemId,slot,loss=0,mode='store'){ const s=G.s,it=s.items.f
   if(G.rnd()<.12) G.s.trash.length<10&&G.s.trash.push({id:G.uid(),k:'hurda',x:200+G.rnd()*2300,y:700+G.rnd()*250});
   return {ok:1,p,cash,spill}; };
 G.shellHours=it=>cl(Math.round(G.T(it).kg/1500),1,8)*(G.eq('pres')?.5:1);
-G.scrapShell=function(itemId){ const s=G.s,it=s.items.find(i=>i.id===itemId); if(!it||it.q||it.gal) return null; if(Object.keys(it.p).length) return {e:'dolu'}; const o=G.shellMats(it),kg=Object.values(o).reduce((a,b)=>a+b,0); s.items.splice(s.items.indexOf(it),1); let sold=0; const f=G.free(); if(kg>f){ const ex=1-f/kg; const sell={}; for(const m in o){sell[m]=o[m]*ex;o[m]*=(1-ex);} sold=G.earn(G.matsWorth(sell)*.8,'malzeme satışı'); } G.addMats(o); if(it.cashbox){G.earn(it.cashbox,'keşif');} G.stat('shells'); G.xp(12+Math.sqrt(G.T(it).V)/4); G.wear('pres'); return {o,kg,sold,box:it.cashbox||0}; };
+G.scrapShell=function(itemId){ const s=G.s,it=s.items.find(i=>i.id===itemId); if(!it||it.q||it.gal) return null; if(Object.keys(it.p).length) return {e:'dolu'}; const sh=G.shredOn(it); if(sh){ G.spend(G.shredCost(it),'elektrik'); G.useEq('parcalama',3); } if(G.eq('pres')) G.useEq('pres',2); const o=G.shellMats(it,sh),kg=Object.values(o).reduce((a,b)=>a+b,0); s.items.splice(s.items.indexOf(it),1); let sold=0; const f=G.free(); if(kg>f){ const ex=1-f/kg; const sell={}; for(const m in o){sell[m]=o[m]*ex;o[m]*=(1-ex);} sold=G.earn(G.matsWorth(sell)*.8,'malzeme satışı'); } G.addMats(o); if(it.cashbox){G.earn(it.cashbox,'keşif');} G.stat('shells'); G.xp(12+Math.sqrt(G.T(it).V)/4); G.wear('pres'); return {o,kg,sold,box:it.cashbox||0}; };
 G.autoDismantle=function(itemId){ const it=G.s.items.find(i=>i.id===itemId); if(!it||it.q||!G.eq('otosokum')) return null; G.fluids(it).forEach(([k])=>G.drain(it.id,k)); let n=0,g=0,full=false; while(g++<60){ const x=G.slots(it).find(x=>it.p[x.id]&&!G.blockers(it,x).length); if(!x) break; const r=G.removePart(it.id,x.id,15); if(r.e){full=true;break;} n++; } G.wear('otosokum',4); G.advance(1); return {n,full}; };
 
 /* ================= Parçalar ================= */
@@ -188,7 +199,7 @@ G.fixCostPart=function(p){ const c=G.fixCap(); if(p.c>=c) return 0; return Math.
 G.fixPart=function(id,q=1){ const p=G.s.parts.find(x=>x.id===id); if(!p) return false; const cap=G.fixCap(); if(p.c>=cap||!G.spend(G.fixCostPart(p),'tamir')) return false; p.c=Math.round(p.c+(cap-p.c)*cl(q,.45,1)); p.fx=1; G.stat('fixed'); G.xp(8+Math.sqrt(G.partVal(p))/5); return true; };
 G.sellPart=function(id,f=1,cat){ const s=G.s,i=s.parts.findIndex(x=>x.id===id); if(i<0) return 0; const p=s.parts[i]; if(p.ad) G.adRemove(s.ads.find(a=>a.pid===id).id); const v=Math.round(G.partVal(p)*f); s.parts.splice(i,1); G.earn(v,cat||(p.fx?'tamirli parça':'parça satışı')); G.stat('sales'); const c=D.items[p.t].cat; s.mk.c[c]=Math.max(.6,s.mk.c[c]-Math.min(.012,v/ (900000*Math.pow(1.3,s.lvl)))); G.xp(1+Math.sqrt(v)/9); return v; };
 G.scrapPart=function(id){ const s=G.s,i=s.parts.findIndex(x=>x.id===id); if(i<0) return null; const p=s.parts[i]; if(p.ad) G.adRemove(s.ads.find(a=>a.pid===id).id); s.parts.splice(i,1); const o=G.partMats(p); G.addMats(o); G.stat('scrapped'); G.xp(1); return o; };
-G.sellMat=function(m,kg){ const s=G.s; kg=Math.min(kg,s.mats[m]||0); if(!(kg>0)) return 0; const v=G.matVal(m,kg); s.mats[m]=Math.max(0,s.mats[m]-kg); if(s.mats[m]<1e-6) s.mats[m]=0; const depth=2500*Math.pow(1.35,s.lvl)/D.mats[m].p; s.mk.m[m]=Math.max(.45,s.mk.m[m]*(1-Math.min(.18,kg/depth*.06))); G.earn(v,'malzeme satışı'); G.stat('sales'); G.stat('matSold',kg); G.xp(Math.sqrt(v)/8); return Math.round(v); };
+G.sellMat=function(m,kg){ const s=G.s; kg=Math.min(kg,s.mats[m]||0); if(!(kg>0)) return 0; let v=G.matVal(m,kg); s.mats[m]=Math.max(0,s.mats[m]-kg); if(s.mats[m]<1e-6) s.mats[m]=0; const depth=2500*Math.pow(1.35,s.lvl)/D.mats[m].p; s.mk.m[m]=Math.max(.45,s.mk.m[m]*(1-Math.min(.18,kg/depth*.06))); let v_=v; if(G.eq('kantar')) G.useEq('kantar'); else { const sh=.05+G.rnd()*.07; v_=v*(1-sh); s.short=(s.short||0)+(v-v_); if(v-v_>=20) G.on('toast',`Alıcı tartıyı eksik gösterdi: ${fmtTL(v-v_)} kayıp. Kantar alırsan olmaz.`); } v=v_; G.earn(v,'malzeme satışı'); G.stat('sales'); G.stat('matSold',kg); G.xp(Math.sqrt(v)/8); return Math.round(v); };
 G.goodVal=(g,kg)=>kg*D.goods[g].p*(G.s.mk.m[{kulce:'bakir',granul:'plastik',devre:'elek',kiris:'celik',profil:'alu',kit:'celik',super:'alasim'}[g]]||1);
 G.sellGood=function(g,kg){ const s=G.s; kg=Math.min(kg,s.goods[g]||0); if(!(kg>0)) return 0; const v=G.goodVal(g,kg); s.goods[g]-=kg; if(s.goods[g]<1e-6) s.goods[g]=0; G.earn(v,'fabrika ürünü'); G.stat('sales'); G.xp(Math.sqrt(v)/8); return Math.round(v); };
 G.sellItemQuick=function(id){ const s=G.s,it=s.items.find(i=>i.id===id); if(!it||it.gal) return 0; const v=Math.round(it.q?G.restVal(it)*.82:G.dismVal(it)*.62); s.items.splice(s.items.indexOf(it),1); G.earn(v,it.q?'araç satışı':'ham hurda'); G.stat('sales'); if(it.q){G.stat('carSold');} G.xp(4+Math.sqrt(v)/5); return v; };

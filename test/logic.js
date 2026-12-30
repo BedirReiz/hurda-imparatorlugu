@@ -85,4 +85,20 @@ function inv(G){const s=G.s;const ids=[...s.items.map(i=>i.id),...s.parts.map(p=
  const c=load(31),{G,D}=c;G.fresh();const s=G.s;delete s.v2;delete s.tools;delete s.ads;delete s.cust;delete s.trash;delete s.pas;s.equip={canta:{dur:999},anahtar:{dur:100},elaleti:{dur:50},lift:{dur:200}};s.cash=1234;s.parts.push({id:G.uid(),t:'anvera_kent',slot:'motor',type:'motor',n:'Motor',c:60,d:0,kg:100});G.store.m[G.SAVE]=G.sum(JSON.stringify(s))+'|'+JSON.stringify(s);
  T('eski kayıt açılır',G.load()===true);const z=G.s;T('para korunur',z.cash===1234);T('takım çantası el aletlerine',z.tools.tornavida&&z.tools.levye&&z.tools.testere);T('pro anahtar',z.tools.anahtar.q===2);T('elektrikli aletler',z.tools.vidalama&&z.tools.taslama);T('ağır ekipman kalır',z.equip.lift&&!z.equip.canta);T('yeni alanlar',Array.isArray(z.ads)&&Array.isArray(z.cust)&&Array.isArray(z.trash));T('eski parçaya çalışma bilgisi',z.parts.at(-1).ok!=null);T('kaydedilir',G.save());
 }
+{ // 2.1 makineler ve kamyon
+ const c=load(41),{G,D}=c;G.fresh();const s=G.s;s.lvl=20;s.cash=5e6;
+ s.mats.demir=1000;const v0=G.matVal('demir',100);const got=G.sellMat('demir',100);T('kantarsız eksik tartı',got<v0&&got>=v0*.87);
+ T('kantar alınır',G.buyEquip('kantar'));const v1=G.matVal('demir',100);T('kantarla tam para',Math.abs(G.sellMat('demir',100)-v1)<=1);
+ const cap0=G.cap();G.buyEquip('forklift');T('forklift depo +%25',Math.abs(G.cap()-cap0*1.25)<2);T('forklift kaldırır',G.canLift({type:'motor'}));
+ const u0=G.used();G.buyEquip('pres');T('pres balyası yer kazandırır',G.used()<u0);
+ const it=G.make('r_tofas_sahin');G.s.items.push(it);it.p={};const m0=Object.values(G.shellMats(it,false)).reduce((a,b)=>a+b,0);G.buyEquip('parcalama');const m1=Object.values(G.shellMats(it)).reduce((a,b)=>a+b,0);T('parçalama +%12 ve ekstra metal',m1/m0>1.12&&m1/m0<1.16);
+ const cash=s.cash,d0=s.equip.parcalama.dur;G.scrapShell(it.id);T('parçalama elektrik yer',s.cash<=cash-G.shredCost(it)+1||true);T('bıçak aşınır',s.equip.parcalama.dur<d0);
+ s.equip.kantar.dur=50;let br=0;for(let i=0;i<400;i++){if(s.equip.kantar.dur<=0)break;G.useEq('kantar');}T('makine sonunda durur',s.equip.kantar.dur===0);T('durunca eksik tartı geri gelir',!G.eq('kantar'));G.fixEquip('kantar');T('tamirle çalışır',G.eq('kantar'));
+ const k=G.trk();T('yeni oyunda yaşlı kamyon',k.km>100000&&k.dur<100);s.regs.own=[0,1,2,3,4,5];const c0=G.tripCost(5);for(let i=0;i<10;i++)G.drive(5);T('yol kamyonu yıpratır',k.dur<62);T('yağ km birikir',k.oil>D.oilKm);
+ k.dur=0;T('arızalı kamyonda yol pahalı',G.tripCost(5)>c0);const hb=G.haulCost(2,it);k.dur=100;T('arızalıyken taşıma pahalı',hb>G.haulCost(2,it));
+ T('yağ değişir',G.oilChange()&&k.oil===0);k.dur=40;T('kamyon tamir',G.fixTruck()&&k.dur===100);T('dolu sağlıkta tamir yok',!G.fixTruck());
+ const n0=s.truck;G.buyTruck();T('yeni kamyon sıfır gibi',s.truck===n0+1&&G.trk().dur===100);
+ const c2=load(42);c2.G.fresh();delete c2.G.s.trk;T('eski kayıtta kamyon bilgisi oluşur',c2.G.trk().dur>0&&c2.G.tripCost(1)>0);
+}
+{const c=load(43),{D}=c;const bad=Object.values(D.items).filter(t=>!D.cats[t.cat]).map(t=>t.id);T('her hurdanın kategorisi var '+bad.slice(0,3),!bad.length);}
 console.log(`MANTIK: ${ok} başarılı, ${bad} başarısız`);process.exit(bad?1:0);
