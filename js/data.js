@@ -276,15 +276,19 @@ D.regions = [
 
 /* ---------- Ekipman: hız, koruma, dayanıklılık, bakım, açtığı işlem ---------- */
 D.equip = [
+ {id:'kantar',n:'Kantar',d:'Malzemeyi kendin tartarsın. Kantarsız satışta alıcı tartıyı eksik gösterebilir.',cost:3200,lvl:2,sp:0,pr:0,dur:300,mt:2},
+ {id:'forklift',n:'Forklift',d:'Paletleri üst üste istifler: depo kapasitesi +%25, ağır parçayı da kaldırır.',cost:15000,lvl:5,sp:0,pr:.05,dur:260,mt:12},
  {id:'analiz',n:'Parça analiz cihazı',d:'İncelemede arıza, gizli parça ve gerçek değeri gösterir.',cost:6500,lvl:4,sp:0,pr:0,dur:160,mt:8},
  {id:'kaldirici',n:'Hidrolik kaldırıcı',d:'Motor ve şanzıman için kiralama gerekmez.',cost:2600,lvl:2,sp:0,pr:.1,dur:240,mt:5},
  {id:'lift',n:'Araç lifti',d:'Ağır parçalar hasarsız çıkar, restorasyonda +3 kalite.',cost:24000,lvl:6,sp:.15,pr:.25,dur:300,mt:22,tool:'*'},
  {id:'vinc',n:'Köprülü vinç',d:'5 tonun üzerindeki hurdaları ek ücretsiz yükler.',cost:78000,lvl:10,sp:.1,pr:.1,dur:320,mt:60,tool:'*'},
- {id:'pres',n:'Endüstriyel pres',d:'Karkas ve ayrıştırmadan tam malzeme alırsın.',cost:46000,lvl:8,sp:0,pr:0,dur:300,mt:45},
+ {id:'pres',n:'Endüstriyel pres',d:'Karkası balyalar: tam malzeme alırsın, demir ve çelik depoda %40 daha az yer kaplar.',cost:46000,lvl:8,sp:0,pr:0,dur:300,mt:45},
+ {id:'parcalama',n:'Parçalama makinesi',d:'Karkası didik didik eder: %12 daha çok malzeme, ekstra bakır ve alüminyum. Elektrik harcar, bıçakları aşınır.',cost:185000,lvl:11,sp:0,pr:0,dur:220,mt:140},
  {id:'otosokum',n:'Otomatik söküm hattı',d:'Seçtiğin hurdayı makineye ver: parçalar %15 yıpranmış çıkar.',cost:240000,lvl:13,sp:0,pr:0,dur:260,mt:160},
  {id:'robot',n:'Geri dönüşüm robotları',d:'Fabrika verimi +%15, ayrıştırma kaybı biter.',cost:950000,lvl:17,sp:0,pr:0,dur:400,mt:520}
 ];
 /* ---------- Taşıma ---------- */
+D.trkKm=[184000,96000,0,0,0,0]; D.oilKm=6000;
 D.trucks = [
  {n:'Yaşlı kamyonet',kg:1300,cost:0,lvl:1,rate:.030},{n:'Kasalı kamyonet',kg:2600,cost:6500,lvl:3,rate:.026},{n:'Çekici',kg:6000,cost:28000,lvl:6,rate:.021},
  {n:'Vinçli kamyon',kg:12000,cost:120000,lvl:10,rate:.017},{n:'Ağır lowbed',kg:30000,cost:520000,lvl:14,rate:.013},{n:'Lojistik filosu',kg:90000,cost:2400000,lvl:20,rate:.010}
@@ -644,7 +648,7 @@ Steyr 8075|tractor:cab|4|1977|1990|#c9302c|1`;
   const V=Math.round(T[seg-1]*(f==='moto'?.35:1)),R=Math.round(V*(f==='moto'?3.6:f==='car'?3.4:3.2)*(cat==='klasik'?1.5:1)*(rar>=3?1.3:1)),id='r_'+slug(a[0]);
   let rg=f==='moto'?'012':f==='truck'?'567':f==='bus'?'67':f==='tractor'?'23':RG[seg]; if(cat==='klasik'&&!rg.includes('3')) rg+='3'; if(rar>=3) rg='67';
   const set=rar>=3?(f==='moto'?'antika':cat==='klasik'?'klasik':cat==='spor'?'spor':null):null;
-  D.items[id]={id,n:a[0],f,v,V,R,kg:KG[v],rar,y0:+a[3],y1:+a[4],col:a[5],rg:[...rg].map(Number),set,real:1};});
+ D.items[id]={id,n:a[0],f,v,V,R,kg:KG[v],rar,y0:+a[3],y1:+a[4],col:a[5],rg:[...rg].map(Number),set,real:1,cat};});
  D.itemList=Object.values(D.items);
 })();
 D.sets.klasik.need=6;D.sets.spor.need=5;D.sets.antika.need=4;
